@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Formaldehyde Tank Monitor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #EEF2F0;
+      --bg-panel: #FFFFFF;
+      --bg-panel-raised: #F5F8F6;
+      --border: #DAE2DE;
+      --border-bright: #B9C6C0;
+      --text-primary: #152622;
+      --text-dim: #5E736C;
+      --text-faint: #94A39D;
+      --teal: #0E7C74;
+      --teal-dark: #0A5F59;
+      --amber: #C97A0B;
+      --red: #D0392A;
+      --green: #1E8E5A;
+      --liquid: #C9932F;
+      --liquid-light: #E3B45B;
+      --font-display: 'Rajdhani', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-body: 'IBM Plex Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, #E4EEE9 0%, transparent 45%),
+        radial-gradient(circle at 88% 100%, #E7F0EC 0%, transparent 45%),
+        var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      padding: 6px 18px 18px;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: .5;
+      background-image:
+        linear-gradient(rgba(14, 124, 116, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 124, 116, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-raised));
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      padding: 8px 18px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(21, 38, 34, .05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      background: conic-gradient(from 220deg, var(--teal), var(--teal-dark), var(--teal));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: #fff;
+      font-size: 14px;
+      box-shadow: 0 0 12px rgba(14, 124, 116, .25);
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-size: 16px;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .brand-text span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .clock {
+      text-align: right;
+    }
+
+    .clock .time {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--teal-dark);
+      letter-spacing: 1px;
+    }
+
+    .clock .date {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+
+    /* ===== TANK GRID ===== */
+    .tank-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(21, 38, 34, .04);
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .panel-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--teal);
+      box-shadow: 0 0 6px var(--teal);
+    }
+
+    .tank-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .tank-unit {
+      background: var(--bg-panel-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 12px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color .4s, box-shadow .4s;
+    }
+
+    .tank-unit.state-crit {
+      border-color: rgba(208, 57, 42, .55);
+      box-shadow: 0 0 18px rgba(208, 57, 42, .12);
+      animation: critPulse 1.4s infinite;
+    }
+
+    .tank-unit.state-warn {
+      border-color: rgba(201, 122, 11, .5);
+      box-shadow: 0 0 14px rgba(201, 122, 11, .1);
+    }
+
+    .tank-unit.state-ok {
+      border-color: rgba(30, 142, 90, .3);
+    }
+
+    @keyframes critPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 10px rgba(208, 57, 42, .1);
+      }
+
+      50% {
+        box-shadow: 0 0 24px rgba(208, 57, 42, .28);
+      }
+    }
+
+    .tank-id {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .tank-product {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-top: -8px;
+    }
+
+    .tank-shell {
+      position: relative;
+      width: 170px;
+      height: 300px;
+      background: linear-gradient(90deg,
+          #D7E1DC 0%, #F4F8F6 14%, #FFFFFF 24%, #EAF0ED 38%,
+          #DCE6E1 55%, #EAF0ED 70%, #F7FAF9 84%, #D2DDD7 100%);
+      border: 2px solid var(--border-bright);
+      border-radius: 58px 58px 8px 8px / 22px 22px 8px 8px;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 14px rgba(21, 38, 34, .12),
+        inset -10px 0 18px rgba(21, 38, 34, .08),
+        inset 10px 0 14px rgba(255, 255, 255, .6),
+        0 6px 14px rgba(21, 38, 34, .15);
+    }
+
+    .tank-shell::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg,
+          rgba(21, 38, 34, .14) 0%, rgba(21, 38, 34, 0) 10%,
+          rgba(255, 255, 255, .55) 22%, rgba(255, 255, 255, 0) 32%,
+          rgba(21, 38, 34, 0) 70%, rgba(21, 38, 34, .1) 88%, rgba(21, 38, 34, .18) 100%);
+    }
+
+    .liquid {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(90deg,
+          #A87A26 0%, var(--liquid) 12%, var(--liquid-light) 26%, #F0C878 34%,
+          var(--liquid-light) 42%, var(--liquid) 60%, var(--liquid) 78%,
+          #B8862B 92%, #9C7222 100%);
+      transition: height 1.4s cubic-bezier(.4, 0, .2, 1), background .6s;
+    }
+
+    .liquid-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 70%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .wave {
+      position: absolute;
+      left: 50%;
+      top: -18px;
+      width: 200px;
+      height: 200px;
+      margin-left: -100px;
+      border-radius: 44%;
+      background: inherit;
+      filter: brightness(1.12);
+      animation: waveRotate 6.5s linear infinite;
+      opacity: .85;
+    }
+
+    .wave.w2 {
+      animation-duration: 9s;
+      opacity: .5;
+      top: -13px;
+    }
+
+    @keyframes waveRotate {
+      from {
+        transform: translateX(-50%) rotate(0deg);
+      }
+
+      to {
+        transform: translateX(-50%) rotate(360deg);
+      }
+    }
+
+    .tank-readout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      z-index: 2;
+    }
+
+    .tank-readout .pct {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-shadow: 0 1px 3px rgba(255, 255, 255, .8), 0 0 8px rgba(255, 255, 255, .6);
+    }
+
+    .tank-readout .ton {
+      font-size: 11.5px;
+      color: var(--text-primary);
+      opacity: .9;
+      margin-top: 2px;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, .8), 0 0 8px rgba(255, 255, 255, .6);
+    }
+
+    .tank-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .state-warn .led {
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber);
+    }
+
+    .state-crit .led {
+      background: var(--red);
+      box-shadow: 0 0 6px var(--red);
+    }
+
+    .tank-status-text {
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .tank-buttons {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .tank-btn {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 17px;
+      padding: 9px 0;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .12s ease, box-shadow .2s ease, filter .2s ease;
+    }
+
+    .tank-btn:active {
+      transform: translateY(1px) scale(.98);
+    }
+
+    .tank-btn.plus {
+      background: linear-gradient(180deg, #12968C, var(--teal) 55%, var(--teal-dark));
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(14, 124, 116, .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+
+    .tank-btn.plus:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 3px 10px rgba(14, 124, 116, .4), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+
+    .tank-btn.minus {
+      background: linear-gradient(180deg, #E08B1F, var(--amber) 55%, #A9660A);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(201, 122, 11, .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+
+    .tank-btn.minus:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 3px 10px rgba(201, 122, 11, .4), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+
+    .tank-btn.trans {
+      width: 100%;
+      background: var(--bg-panel-raised);
+      border: 1px solid var(--border-bright);
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 10.5px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 9px 0;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: border-color .2s, color .2s, background .2s, transform .12s;
+    }
+
+    .tank-btn.trans svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .tank-btn.trans:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(14, 124, 116, .12);
+    }
+
+    .tank-btn.trans:active {
+      transform: translateY(1px);
+    }
+
+    footer {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-faint);
+      padding: 22px 0 6px;
+      letter-spacing: .5px;
+    }
+
+    /* ===== MODAL (entry) ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 38, 34, .45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 460px;
+      padding: 22px 24px 20px;
+      box-shadow: 0 20px 50px rgba(21, 38, 34, .25);
+    }
+
+    .modal-box.wide {
+      max-width: 980px;
+      width: 96%;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .modal-head h2 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .modal-head h2.recv {
+      color: var(--teal-dark);
+    }
+
+    .modal-head h2.issue {
+      color: var(--amber);
+    }
+
+    .modal-head h2.trans {
+      color: var(--teal-dark);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-dim);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .modal-sub b {
+      color: var(--text-primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1/-1;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .field input,
+    .field select {
+      background: var(--bg-panel-raised);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      padding: 9px 10px;
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 13px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid var(--teal);
+      outline-offset: 1px;
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 10px 22px;
+      border-radius: 4px;
+      border: 1px solid var(--teal);
+      background: var(--teal);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .btn.issue {
+      border-color: var(--amber);
+      background: var(--amber);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .form-msg {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-height: 16px;
+    }
+
+    .form-msg.err {
+      color: var(--red);
+    }
+
+    .form-msg.ok {
+      color: var(--green);
+    }
+
+    /* ===== Transaction history table (inside modal) ===== */
+    .trans-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+      background: var(--bg-panel-raised);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .trans-toolbar .field {
+      min-width: 120px;
+    }
+
+    .trans-toolbar .field label {
+      font-size: 9.5px;
+    }
+
+    .trans-toolbar .field input,
+    .trans-toolbar .field select {
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .trans-toolbar-actions {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .tb-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid var(--border-bright);
+      background: #fff;
+      color: var(--text-dim);
+      transition: border-color .2s, color .2s;
+    }
+
+    .tb-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .tb-btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .tb-btn.primary:hover {
+      filter: brightness(1.08);
+      color: #fff;
+    }
+
+    .tb-btn.download {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tb-btn.download:hover {
+      filter: brightness(1.1);
+      color: #fff;
+    }
+
+    .tb-btn.download svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .trans-summary {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .trans-summary b {
+      color: var(--text-primary);
+    }
+
+    .trans-summary .s-recv b {
+      color: var(--green);
+    }
+
+    .trans-summary .s-issue b {
+      color: var(--amber);
+    }
+
+    .trans-scroll {
+      max-height: 440px;
+      overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .trans-scroll table {
+      width: 100%;
+    }
+
+    .trans-scroll tbody tr:nth-child(even) {
+      background: var(--bg-panel-raised);
+    }
+
+    .trans-scroll tbody tr:hover {
+      background: rgba(14, 124, 116, .06);
+    }
+
+    .trans-scroll table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .trans-scroll th {
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-bright);
+      position: sticky;
+      top: 0;
+      background: var(--bg-panel);
+    }
+
+    .trans-scroll td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .edit-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid var(--teal);
+      background: #fff;
+      color: var(--teal-dark);
+      transition: background .2s, color .2s;
+    }
+
+    .edit-btn:hover {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .type-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 3px;
+      letter-spacing: .5px;
+    }
+
+    .type-tag.recv {
+      background: rgba(30, 142, 90, .1);
+      color: var(--green);
+      border: 1px solid rgba(30, 142, 90, .35);
+    }
+
+    .type-tag.issue {
+      background: rgba(201, 122, 11, .1);
+      color: var(--amber);
+      border: 1px solid rgba(201, 122, 11, .35);
+    }
+
+    .qty-recv {
+      color: var(--green);
+    }
+
+    .qty-issue {
+      color: var(--amber);
+    }
+
+    @media (max-width:1300px) {
+      .tank-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+
+      .shell-wrap {
+        width: 100%;
+        overflow: visible;
+      }
+
+      .tank-shell {
+        width: 100%;
+        height: 240px;
+      }
+
+      .pipe-assembly.outlet {
+        right: 0;
+      }
+
+      .tank-unit {
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width:1024px) {
+      .tank-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width:640px) {
+      .tank-grid {
+        grid-template-columns: 1fr;
+        max-width: 260px;
+        margin: 0 auto;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: nowrap;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        font-size: 11px;
+        flex-shrink: 0;
+      }
+
+      .brand-text {
+        min-width: 0;
+      }
+
+      .brand-text h1 {
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand-text span {
+        font-size: 8.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+
+      .clock {
+        flex-shrink: 0;
+        text-align: right;
+      }
+
+      .clock .time {
+        font-size: 12px;
+      }
+
+      .clock .date {
+        font-size: 8px;
+      }
+
+      .panel-title {
+        flex-wrap: wrap;
+        row-gap: 6px;
+      }
+
+      .panel-title-text {
+        order: 1;
+      }
+
+      #settingsBtn {
+        order: 2;
+        margin-left: auto !important;
+      }
+
+      #totalStockDisplay {
+        order: 3;
+        margin-left: 0 !important;
+        width: 100%;
+        text-align: left;
+        font-size: 12px;
+      }
+
+      .clock {
+        text-align: left;
+      }
+    }
+
+    /* ===== PIPES & VALVES (realistic ball valve) ===== */
+    .shell-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 170px;
+    }
+
+    /* --- INLET (vertical, sits on top of tank neck) --- */
+    .pipe-assembly.inlet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .pipe-stub.vertical {
+      width: 16px;
+      height: 10px;
+      background: linear-gradient(90deg, #B9C6C0, #EAF0ED 40%, #B9C6C0);
+      border-left: 1px solid var(--border-bright);
+      border-right: 1px solid var(--border-bright);
+    }
+
+    .pipe-assembly.inlet.flow-on .pipe-stub.vertical {
+      background: repeating-linear-gradient(180deg, var(--liquid) 0 4px, var(--liquid-light) 4px 8px);
+      animation: flowDown .45s linear infinite;
+    }
+
+    .inlet-stream {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 6px;
+      margin-left: -3px;
+      background: repeating-linear-gradient(180deg, var(--liquid) 0 4px, var(--liquid-light) 4px 8px);
+      animation: flowDown .35s linear infinite;
+      z-index: 1;
+      border-radius: 0 0 3px 3px;
+      opacity: .9;
+    }
+
+    @keyframes flowDown {
+      from {
+        background-position-y: 0;
+      }
+
+      to {
+        background-position-y: 8px;
+      }
+    }
+
+    /* --- OUTLET (horizontal, protrudes bottom-right) --- */
+    .pipe-assembly.outlet {
+      position: absolute;
+      bottom: 26px;
+      right: -20px;
+      display: flex;
+      align-items: center;
+      z-index: 3;
+    }
+
+    .pipe-stub.horizontal {
+      width: 14px;
+      height: 10px;
+      background: linear-gradient(180deg, #B9C6C0, #EAF0ED 40%, #B9C6C0);
+      border-top: 1px solid var(--border-bright);
+      border-bottom: 1px solid var(--border-bright);
+    }
+
+    .pipe-assembly.outlet.flow-on .pipe-stub.horizontal {
+      background: repeating-linear-gradient(90deg, var(--liquid) 0 4px, var(--liquid-light) 4px 8px);
+      animation: flowRight .45s linear infinite;
+    }
+
+    @keyframes flowRight {
+      from {
+        background-position-x: 0;
+      }
+
+      to {
+        background-position-x: 8px;
+      }
+    }
+
+    /* --- VALVE UNIT (ball valve: round body + rotating handle) --- */
+    .valve-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .valve-wrap.inlet-wrap {
+      flex-direction: row;
+    }
+
+    .valve-wrap.outlet-wrap {
+      flex-direction: row;
+    }
+
+    .valve-unit {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* body = fixed pipe fitting/housing, doesn't move */
+    .valve-body {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 11px;
+      margin: -5.5px 0 0 -5.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #F4F7F5, #C7D1CB 55%, #97A69F 100%);
+      border: 1.2px solid #7C8B84;
+      box-shadow: 0 1px 2px rgba(21, 38, 34, .25);
+      z-index: 1;
+    }
+
+    /* handle = lever sticking OUT of the body, with a knob at the tip */
+    .valve-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 15px;
+      height: 3.2px;
+      margin-top: -1.6px;
+      border-radius: 2px;
+      transform-origin: 3px 50%;
+      transition: transform .25s ease, background .25s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+      z-index: 2;
+    }
+
+    .valve-handle::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      background: inherit;
+      box-shadow: inherit;
+    }
+
+    .valve-label {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .valve-wrap.open .valve-label {
+      color: var(--green);
+    }
+
+    .valve-wrap.closed .valve-label {
+      color: var(--red);
+    }
+
+    .valve-unit.open .valve-handle {
+      background: var(--green);
+    }
+
+    .valve-unit.closed .valve-handle {
+      background: var(--red);
+    }
+
+    /* handle orientation: aligned with pipe = open, perpendicular = closed */
+    .valve-unit.vertical.open .valve-handle {
+      transform: translateX(-3px) rotate(90deg);
+    }
+
+    .valve-unit.vertical.closed .valve-handle {
+      transform: translateX(-3px) rotate(0deg);
+    }
+
+    .valve-unit.horizontal.open .valve-handle {
+      transform: translateX(-3px) rotate(0deg);
+    }
+
+    .valve-unit.horizontal.closed .valve-handle {
+      transform: translateX(-3px) rotate(90deg);
+    }
+
+    .valve-unit:hover .valve-body {
+      box-shadow: 0 0 0 3px rgba(14, 124, 116, .18);
+    }
+
+    /* ===== LOADING / SYNC OVERLAY ===== */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-deep);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    #loadingOverlay.hidden {
+      display: none;
+    }
+
+    .spin {
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--border-bright);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #syncBadge {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      max-width: calc(100vw - 28px);
+      z-index: 60;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: .5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      padding: 6px 14px;
+      color: var(--text-dim);
+      box-shadow: 0 2px 8px rgba(21, 38, 34, .12);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    #syncBadge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    #syncBadge.err .dot {
+      background: var(--red);
+    }
+
+    #syncBadge.busy .dot {
+      background: var(--amber);
+      animation: critPulse 1s infinite;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loadingOverlay">
+    <div class="spin"></div>
+    <div>CONNECTING TO SHEET…</div>
+  </div>
+  <div id="syncBadge"><span class="dot"></span><span id="syncBadgeText">Synced</span></div>
+  <div class="grid-overlay"></div>
+  <div class="wrap">
+
+    <header>
+      <div class="brand">
+        <div class="brand-mark">RT</div>
+        <div class="brand-text">
+          <h1>Formaldehyde Tank Monitor</h1>
+          <span>Real-Time Stock & Valve Monitoring</span>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="clockTime">--:--:--</div>
+        <div class="date" id="clockDate">-- --- ----</div>
+      </div>
+    </header>
+
+    <div class="tank-panel">
+      <div class="panel-title">
+        <span class="panel-title-text">Storage Tanks, Set Capacity</span>
+        <button id="settingsBtn" title="Tank Capacity Settings"
+          style="background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-dim);margin-left:8px;">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm0 5.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4z" />
+            <path
+              d="M20.5 13.2l-1.55-.9c.05-.3.08-.6.08-.9s-.03-.6-.08-.9l1.55-.9a.75.75 0 0 0 .28-1.02l-1.5-2.6a.75.75 0 0 0-.98-.3l-1.6.72a6.9 6.9 0 0 0-1.55-.9l-.24-1.75a.75.75 0 0 0-.74-.65h-3a.75.75 0 0 0-.74.65l-.24 1.75c-.56.23-1.08.53-1.55.9l-1.6-.72a.75.75 0 0 0-.98.3l-1.5 2.6a.75.75 0 0 0 .28 1.02l1.55.9c-.05.3-.08.6-.08.9s.03.6.08.9l-1.55.9a.75.75 0 0 0-.28 1.02l1.5 2.6a.75.75 0 0 0 .98.3l1.6-.72c.47.37.99.67 1.55.9l.24 1.75a.75.75 0 0 0 .74.65h3a.75.75 0 0 0 .74-.65l.24-1.75c.56-.23 1.08-.53 1.55-.9l1.6.72a.75.75 0 0 0 .98-.3l1.5-2.6a.75.75 0 0 0-.28-1.02z" />
+          </svg>
+        </button>
+        <span id="totalStockDisplay" style="margin-left:auto; color:var(--teal-dark); font-weight:700;"></span>
+      </div>
+      <div class="tank-grid" id="tankGrid"></div>
+    </div>
+
+    <footer>GOOGLE SHEETS BACKEND · LIVE DATA</footer>
+  </div>
+
+  <!-- ===== ENTRY MODAL (Receiving / Issue) ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle" class="recv">Receiving Entry</h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-sub" id="modalSub">Tank: <b>—</b></div>
+
+      <form id="entryForm" class="form-grid">
+        <input type="hidden" id="formTankId">
+        <div class="field" id="fieldIssueTo" style="display:none">
+          <label>Issued To</label>
+          <select id="fIssueTo">
+            <option value="Glue Plant">Glue Plant</option>
+            <option value="Transfer to C3">Transfer to C3</option>
+          </select>
+        </div>
+        <div class="field full" id="fieldValveOpen"
+          style="display:none; flex-direction:row; align-items:center; gap:8px; background:rgba(201,122,11,.08); border:1px solid rgba(201,122,11,.35); border-radius:5px; padding:9px 12px;">
+          <input type="checkbox" id="fValveOpen"
+            style="width:16px; height:16px; accent-color:var(--amber); cursor:pointer;">
+          <label for="fValveOpen" id="fValveOpenLabel"
+            style="text-transform:none; font-size:12.5px; color:var(--amber); cursor:pointer; letter-spacing:0;">Open
+            valve & save</label>
+        </div>
+        <div class="field" id="fieldInitReading"><label>Initial Reading (KG)</label><input type="number"
+            id="fInitReading" min="0" step="1"></div>
+        <div class="field" id="fieldClosingReading"><label>Closing Reading (KG)</label><input type="number"
+            id="fClosingReading" min="0" step="1"></div>
+        <div class="field"><label>Quantity (KG)</label><input type="number" id="fQty" min="1" step="1" required></div>
+        <div class="field"><label>Date</label><input type="date" id="fDate" required></div>
+        <div class="field full"><label>Remarks</label><input type="text" id="fRemarks" placeholder="Optional"></div>
+        <div class="field full form-actions">
+          <button type="submit" class="btn" id="formSubmitBtn">Submit Receiving</button>
+          <div class="form-msg" id="formMsg"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TRANSACTION HISTORY MODAL ===== -->
+  <div class="modal-overlay" id="transOverlay">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h2 class="trans">Transaction Ledger</h2>
+        <button class="modal-close" id="transClose">&times;</button>
+
+      </div>
+      <div class="modal-sub" id="transSub">Tank: <b>—</b></div>
+
+      <div class="trans-toolbar">
+        <div class="field" style="flex:1; min-width:200px;"><label>Free Search</label><input type="text" id="tfSearch"
+            placeholder="Search date, qty, remark..."></div>
+        <div class="field"><label>From Date</label><input type="date" id="tfFrom"></div>
+        <div class="field"><label>To Date</label><input type="date" id="tfTo"></div>
+        <div class="field"><label>Status</label>
+          <select id="tfStatus">
+            <option value="All">All</option>
+            <option value="Receiving">Receiving</option>
+            <option value="Issue">Issue</option>
+          </select>
+        </div>
+        <div class="trans-toolbar-actions">
+          <button class="tb-btn" id="tfReset">Reset</button>
+          <button class="tb-btn download" id="tfDownload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            Download CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="trans-summary" id="transSummary"></div>
+
+      <div class="trans-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>S.N</th>
+              <th>Date</th>
+              <th>Initial (KG)</th>
+              <th>Closing (KG)</th>
+              <th>Received (KG)</th>
+              <th>Issue (KG)</th>
+              <th>Balance (KG)</th>
+              <th>Issue To</th>
+              <th>Remark</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="transBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VALVE CONFIRM MODAL ===== -->
+  <div class="modal-overlay" id="valveConfirmOverlay" style="z-index:70;">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <h2 class="trans">Confirm Action</h2>
+        <button class="modal-close" id="valveConfirmClose">&times;</button>
+      </div>
+      <div class="modal-sub" id="valveConfirmSub" style="margin-bottom:18px;">Are you sure?</div>
+      <div class="form-actions" style="margin-top:0;">
+        <button class="btn" id="valveConfirmYes">Yes, Confirm</button>
+        <button class="tank-btn trans" id="valveConfirmNo" style="width:auto; padding:10px 18px;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EDIT ENTRY MODAL ===== -->
+  <div class="modal-overlay" id="editOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="trans">Edit Transaction</h2>
+        <button class="modal-close" id="editClose">&times;</button>
+      </div>
+      <div class="modal-sub" id="editSub">Tank: <b>—</b></div>
+
+      <form id="editForm" class="form-grid">
+        <input type="hidden" id="eId">
+        <div class="field"><label>Date</label><input type="date" id="eDate" required></div>
+        <div class="field"><label>Type</label>
+          <select id="eType">
+            <option value="Receiving">Receiving</option>
+            <option value="Issue">Issue</option>
+          </select>
+        </div>
+        <div class="field" id="eFieldInit"><label>Initial Reading (KG)</label><input type="number" id="eInitReading"
+            min="0" step="1"></div>
+        <div class="field" id="eFieldClose"><label>Closing Reading (KG)</label><input type="number" id="eClosingReading"
+            min="0" step="1"></div>
+        <div class="field" id="eFieldIssueTo" style="display:none">
+          <label>Issued To</label>
+          <select id="eIssueTo">
+            <option value="Glue Plant">Glue Plant</option>
+            <option value="Transfer to C3">Transfer to C3</option>
+          </select>
+        </div>
+        <div class="field"><label>Quantity (KG)</label><input type="number" id="eQty" min="1" step="1" required></div>
+        <div class="field full"><label>Remark / Party</label><input type="text" id="eRemarks" placeholder="Optional">
+        </div>
+        <div class="field full form-actions">
+          <button type="submit" class="btn">Save Changes</button>
+          <button type="button" class="tank-btn trans" id="eDelete"
+            style="width:auto; padding:10px 18px; color:var(--red); border-color:var(--red);">Delete Entry</button>
+          <div class="form-msg" id="editMsg"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TANK CAPACITY SETTINGS MODAL ===== -->
+  <div class="modal-overlay" id="settingsOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="trans">Tank Capacity Settings</h2>
+        <button class="modal-close" id="settingsClose">&times;</button>
+      </div>
+      <div class="modal-sub">Set the max capacity (KG) for each tank.</div>
+
+      <form id="settingsForm" class="form-grid" style="grid-template-columns:1fr;">
+        <div id="settingsFields" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div class="field full form-actions">
+          <button type="submit" class="btn">Save Capacities</button>
+          <div class="form-msg" id="settingsMsg"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    /* ================= CONFIG ================= */
+    // 👉 YAHAN APNI APPS SCRIPT WEB APP URL PASTE KARO
+    // Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone
+    // deploy karne ke baad jo URL milegi (…/exec se end hoti hai), usko yahan paste karo
+    const API_URL = 'https://script.google.com/macros/s/AKfycbznHI6mfKgzjNObst3f2GO9ovvrWWDBBnKAABChVPht6urxJpOrM4Sp0UXlDjiZCms/exec';
+
+    /* ================= DATA (Sheet se load hoga) ================= */
+    const DEFAULT_CAPACITY = 120000;
+    let tanks = [];
+    let history = [];
+    let valveState = {};
+
+    /* ================= SYNC BADGE HELPERS ================= */
+    function setSyncStatus(state, text) {
+      const badge = document.getElementById('syncBadge');
+      badge.className = state === 'busy' ? 'busy' : (state === 'err' ? 'err' : '');
+      document.getElementById('syncBadgeText').textContent = text;
+    }
+
+    /* ================= API HELPERS ================= */
+    async function apiGet() {
+      const res = await fetch(API_URL, {method: 'GET'});
+      if (!res.ok) throw new Error('Network error: ' + res.status);
+      return res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        // Apps Script Web Apps ke saath 'text/plain' bhejna best hai,
+        // isse browser preflight (CORS OPTIONS) request nahi bhejta
+        headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('Network error: ' + res.status);
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Unknown server error');
+      return data;
+    }
+
+    /* Sheet ke raw rows ko app ke format mein convert karta hai */
+    function normalizeTanks(rawTanks) {
+      return rawTanks.map(r => ({
+        id: r.TankID,
+        name: r.Name,
+        stock: Number(r.Stock) || 0,
+        capacity: (r.Capacity === '' || r.Capacity === undefined || r.Capacity === null) ? DEFAULT_CAPACITY : Number(r.Capacity)
+      }));
+    }
+
+    function normalizeHistory(rawHistory) {
+      return rawHistory.map(r => ({
+        id: Number(r.ID),
+        date: formatDateForInput(r.Date),
+        type: r.Type,
+        tank: r.Tank,
+        qty: Number(r.Qty) || 0,
+        initReading: (r.InitReading === '' || r.InitReading === undefined || r.InitReading === null) ? null : Number(r.InitReading),
+        closeReading: (r.CloseReading === '' || r.CloseReading === undefined || r.CloseReading === null) ? null : Number(r.CloseReading),
+        issueTo: r.IssueTo || null,
+        party: r.Remark || ''
+      }));
+    }
+
+    function formatDateForInput(d) {
+      if (!d) return '';
+      // Apps Script Date objects JSON mein ISO string ban ke aate hain
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d).slice(0, 10);
+      return dt.toISOString().split('T')[0];
+    }
+
+    function buildValveState(rawTanks) {
+      const vs = {};
+      rawTanks.forEach(r => {
+        vs[r.TankID] = {
+          inlet: (r.Inlet === true || String(r.Inlet).toUpperCase() === 'TRUE'),
+          outlet: (r.Outlet === true || String(r.Outlet).toUpperCase() === 'TRUE')
+        };
+      });
+      return vs;
+    }
+
+    /* ================= LOAD FROM SHEET ================= */
+    async function loadData() {
+      setSyncStatus('busy', 'Syncing…');
+      try {
+        const data = await apiGet();
+        tanks = normalizeTanks(data.tanks);
+        history = normalizeHistory(data.history);
+        valveState = buildValveState(data.tanks);
+        renderTanks();
+        setSyncStatus('ok', 'Synced');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('err', 'Sync failed');
+      } finally {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+      }
+    }
+
+    let pendingValve = null;
+    let pendingDeleteId = null;
+
+    function toggleValve(tankId, type) {
+      const tank = tanks.find(t => t.id === tankId);
+      const currentState = valveState[tankId][type];
+      const newState = !currentState;
+      pendingValve = {tankId, type, newState};
+      pendingDeleteId = null;
+
+      document.getElementById('valveConfirmSub').innerHTML =
+        `${type === 'inlet' ? 'Inlet' : 'Outlet'} valve of <b>${tank.name}</b> ko ` +
+        `<b>${newState ? 'OPEN' : 'CLOSE'}</b> karna hai?`;
+      document.getElementById('valveConfirmYes').textContent = 'Yes, Confirm';
+
+      document.getElementById('valveConfirmOverlay').classList.add('open');
+    }
+
+    function closeValveConfirm() {
+      document.getElementById('valveConfirmOverlay').classList.remove('open');
+      pendingValve = null;
+      pendingDeleteId = null;
+    }
+
+    document.getElementById('valveConfirmYes').addEventListener('click', async () => {
+      const btn = document.getElementById('valveConfirmYes');
+
+      if (pendingValve) {
+        const {tankId, type, newState} = pendingValve;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        try {
+          await apiPost({
+            action: 'toggleValve',
+            tank: tankId,
+            valveType: type,
+            state: newState
+          });
+          valveState[tankId][type] = newState;
+          renderTanks();
+          await loadData();
+        } catch (err) {
+          console.error(err);
+          alert('Valve update failed: ' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Yes, Confirm';
+          closeValveConfirm();
+        }
+        return;
+      }
+
+      if (pendingDeleteId !== null) {
+        const entryId = pendingDeleteId;
+        const entry = history.find(h => h.id === entryId);
+        if (!entry) {closeValveConfirm(); return;}
+
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+        const editMsg = document.getElementById('editMsg');
+        editMsg.className = 'form-msg'; editMsg.textContent = 'Deleting…';
+
+        try {
+          await apiPost({action: 'deleteEntry', id: entryId});
+          await loadData();
+          if (currentTransTank) {
+            currentTransEntries = computeEntriesWithBalance(currentTransTank.id);
+            renderTransTable(getFilteredEntries());
+          }
+          closeEditModal();
+        } catch (err) {
+          console.error(err);
+          editMsg.className = 'form-msg err';
+          editMsg.textContent = 'Delete failed: ' + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Yes, Confirm';
+          closeValveConfirm();
+        }
+      }
+    });
+    document.getElementById('valveConfirmNo').addEventListener('click', closeValveConfirm);
+    document.getElementById('valveConfirmClose').addEventListener('click', closeValveConfirm);
+    document.getElementById('valveConfirmOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('valveConfirmOverlay')) closeValveConfirm();
+    });
+
+    /* ================= STATUS LOGIC ================= */
+    function getStatus(pct) {
+      if (pct >= 95) return {level: 'crit', text: 'OVERFLOW', textColor: 'var(--red)'};
+      if (pct <= 15) return {level: 'crit', text: 'LOW ALARM', textColor: 'var(--red)'};
+      if (pct >= 85) return {level: 'warn', text: 'HIGH LEVEL', textColor: 'var(--amber)'};
+      return {level: 'ok', text: 'NORMAL', textColor: 'var(--green)'};
+    }
+
+    /* ================= CLOCK ================= */
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-IN', {hour12: false});
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('en-IN', {weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'});
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    /* ================= RENDER TANKS ================= */
+    function renderTanks() {
+      const grid = document.getElementById('tankGrid');
+      grid.innerHTML = '';
+
+      const totalStock = tanks.reduce((s, t) => s + t.stock, 0);
+      const totalCapacity = tanks.reduce((s, t) => s + t.capacity, 0);
+      document.getElementById('totalStockDisplay').textContent =
+        `Total: ${totalStock.toLocaleString('en-IN')} / ${totalCapacity.toLocaleString('en-IN')} KG`;
+      tanks.forEach(t => {
+        const pct = Math.min(100, (t.stock / t.capacity) * 100);
+        const status = getStatus(pct);
+        const unit = document.createElement('div');
+        unit.className = `tank-unit state-${status.level}`;
+        unit.innerHTML = `
+      <div class="tank-id">${t.name}</div>
+
+     <div class="shell-wrap">
+
+      <div class="pipe-assembly inlet ${valveState[t.id].inlet ? 'flow-on' : ''}">
+        <div class="valve-unit vertical ${valveState[t.id].inlet ? 'open' : 'closed'}" title="Inlet Valve" onclick="toggleValve('${t.id}','inlet')">
+          <div class="valve-body"><div class="valve-handle"></div></div>
+        </div>
+        <div class="pipe-stub vertical"></div>
+      </div>
+
+      <div class="tank-shell">
+        <div class="liquid" style="height:${pct}%">
+          <div class="wave"></div>
+          <div class="wave w2"></div>
+          <div class="liquid-top"></div>
+        </div>
+        ${valveState[t.id].inlet && pct < 100 ? `<div class="inlet-stream" style="height:${100 - pct}%"></div>` : ''}
+      <div class="tank-readout">
+          <div class="pct">${pct.toFixed(1)}%</div>
+          <div class="ton">${t.stock.toLocaleString('en-IN')} / ${t.capacity.toLocaleString('en-IN')} KG</div>
+       </div>
+      </div>
+
+      <div class="pipe-assembly outlet ${valveState[t.id].outlet ? 'flow-on' : ''}">
+        <div class="pipe-stub horizontal"></div>
+        <div class="valve-unit horizontal ${valveState[t.id].outlet ? 'open' : 'closed'}" title="Outlet Valve" onclick="toggleValve('${t.id}','outlet')">
+          <div class="valve-body"><div class="valve-handle"></div></div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="tank-status-row"><span class="led"></span><span class="tank-status-text">${status.text}</span></div>
+     <div class="tank-buttons">
+        <button class="tank-btn plus" onclick="openModal('${t.id}','Receiving')" title="Receiving Entry">+</button>
+        <button class="tank-btn minus" onclick="openModal('${t.id}','Issue')" title="Issue Entry">&minus;</button>
+      </div>
+      <button class="tank-btn trans" onclick="openTransModal('${t.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+        Transactions
+      </button>
+    `;
+        grid.appendChild(unit);
+      });
+    }
+
+    /* ================= ENTRY MODAL LOGIC ================= */
+    const modalOverlay = document.getElementById('modalOverlay');
+    let activeMode = 'Receiving';
+    let activeValveType = 'inlet';
+
+    function openModal(tankId, mode) {
+      activeMode = mode;
+      const tank = tanks.find(t => t.id === tankId);
+      document.getElementById('formTankId').value = tankId;
+      document.getElementById('modalSub').innerHTML = `Tank: <b>${tank.name}</b> &nbsp;|&nbsp; Current: <b>${tank.stock.toLocaleString('en-IN')} KG</b> / ${tank.capacity.toLocaleString('en-IN')} KG`;
+
+      const title = document.getElementById('modalTitle');
+      const submitBtn = document.getElementById('formSubmitBtn');
+      document.getElementById('formMsg').textContent = '';
+      document.getElementById('formMsg').className = 'form-msg';
+
+      if (mode === 'Receiving') {
+        title.textContent = 'Receiving Entry'; title.className = 'recv';
+        submitBtn.textContent = 'Submit Receiving'; submitBtn.className = 'btn';
+        document.getElementById('fieldIssueTo').style.display = 'none';
+        document.getElementById('fieldInitReading').style.display = '';
+        document.getElementById('fieldClosingReading').style.display = '';
+      } else {
+        title.textContent = 'Issue Entry'; title.className = 'issue';
+        submitBtn.textContent = 'Submit Issue'; submitBtn.className = 'btn issue';
+        document.getElementById('fieldIssueTo').style.display = '';
+        document.getElementById('fieldInitReading').style.display = 'none';
+        document.getElementById('fieldClosingReading').style.display = 'none';
+      }
+
+      document.getElementById('entryForm').reset();
+      document.getElementById('formTankId').value = tankId;
+      document.getElementById('fIssueTo').value = 'Glue Plant';
+      document.getElementById('fDate').valueAsDate = new Date();
+
+      activeValveType = mode === 'Receiving' ? 'inlet' : 'outlet';
+      const valveOpen = valveState[tankId][activeValveType];
+      const valveField = document.getElementById('fieldValveOpen');
+      const valveLabel = document.getElementById('fValveOpenLabel');
+      document.getElementById('fValveOpen').checked = false;
+
+      if (!valveOpen) {
+        valveField.style.display = 'flex';
+        valveLabel.textContent = `Open ${activeValveType === 'inlet' ? 'inlet' : 'outlet'} valve & save`;
+      } else {
+        valveField.style.display = 'none';
+      }
+
+      modalOverlay.classList.add('open');
+    }
+
+    function closeModal() {modalOverlay.classList.remove('open');}
+    /* ================= AUTO CALC: Init / Closing / Qty ================= */
+    const fInit = document.getElementById('fInitReading');
+    const fClose = document.getElementById('fClosingReading');
+    const fQty = document.getElementById('fQty');
+
+    function recalcReadings(changed) {
+      const init = parseFloat(fInit.value);
+      const close = parseFloat(fClose.value);
+      const qty = parseFloat(fQty.value);
+
+      const hasInit = fInit.value.trim() !== '' && !isNaN(init);
+      const hasClose = fClose.value.trim() !== '' && !isNaN(close);
+      const hasQty = fQty.value.trim() !== '' && !isNaN(qty);
+
+      const sign = activeMode === 'Receiving' ? 1 : -1;
+
+      if (changed !== 'qty' && hasInit && hasClose) {
+        fQty.value = Math.abs(close - init);
+      } else if (changed !== 'close' && hasInit && hasQty) {
+        fClose.value = init + sign * qty;
+      } else if (changed !== 'init' && hasClose && hasQty) {
+        fInit.value = close - sign * qty;
+      }
+    }
+
+    fInit.addEventListener('input', () => recalcReadings('init'));
+    fClose.addEventListener('input', () => recalcReadings('close'));
+    fQty.addEventListener('input', () => recalcReadings('qty'));
+
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', e => {if (e.target === modalOverlay) closeModal();});
+
+    document.getElementById('entryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const tankId = document.getElementById('formTankId').value;
+      const qty = parseFloat(document.getElementById('fQty').value);
+      const date = document.getElementById('fDate').value;
+      const remarks = document.getElementById('fRemarks').value.trim();
+      const msg = document.getElementById('formMsg');
+      const tank = tanks.find(t => t.id === tankId);
+      const submitBtn = document.getElementById('formSubmitBtn');
+
+      if (qty <= 0 || isNaN(qty)) {msg.className = 'form-msg err'; msg.textContent = 'Enter a valid quantity.'; return;}
+
+      const valveCurrentlyOpen = valveState[tankId][activeValveType];
+      const valveCheckboxChecked = document.getElementById('fValveOpen').checked;
+
+      if (!valveCurrentlyOpen && !valveCheckboxChecked) {
+        msg.className = 'form-msg err';
+        msg.textContent = `${activeValveType === 'inlet' ? 'Inlet' : 'Outlet'} valve of ${tank.name} is closed. Check the box above to open it and save.`;
+        return;
+      }
+
+      const initVal = fInit.value.trim() !== '' ? parseFloat(fInit.value) : null;
+      const closeVal = fClose.value.trim() !== '' ? parseFloat(fClose.value) : null;
+
+      if (activeMode === 'Receiving' && (tank.stock + qty > tank.capacity)) {
+        msg.className = 'form-msg err';
+        msg.textContent = `Overflow risk: ${tank.name} can only take ${(tank.capacity - tank.stock).toLocaleString('en-IN')} KG more.`;
+        return;
+      }
+      if (activeMode === 'Issue' && (qty > tank.stock)) {
+        msg.className = 'form-msg err';
+        msg.textContent = `${tank.name} has only ${tank.stock.toLocaleString('en-IN')} KG available.`;
+        return;
+      }
+
+      submitBtn.disabled = true;
+      msg.className = 'form-msg';
+
+      try {
+        if (!valveCurrentlyOpen && valveCheckboxChecked) {
+          msg.textContent = 'Opening valve…';
+          await apiPost({action: 'toggleValve', tank: tankId, valveType: activeValveType, state: true});
+          valveState[tankId][activeValveType] = true;
+        }
+
+        msg.textContent = 'Saving to sheet…';
+        const payload = {
+          action: 'addEntry',
+          date, type: activeMode, tank: tankId, qty,
+          initReading: activeMode === 'Receiving' ? initVal : '',
+          closeReading: activeMode === 'Receiving' ? closeVal : '',
+          issueTo: activeMode === 'Issue' ? document.getElementById('fIssueTo').value : '',
+          remark: remarks
+        };
+        await apiPost(payload);
+        msg.className = 'form-msg ok';
+        msg.textContent = `${activeMode} of ${qty.toLocaleString('en-IN')} KG saved.`;
+        await loadData();
+        setTimeout(closeModal, 700);
+      } catch (err) {
+        console.error(err);
+        msg.className = 'form-msg err';
+        msg.textContent = 'Save failed: ' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    /* ================= TRANSACTION HISTORY MODAL ================= */
+    const transOverlay = document.getElementById('transOverlay');
+    let currentTransTank = null;
+    let currentTransEntries = []; // full, oldest->newest, with running balance
+
+    function computeEntriesWithBalance(tankId) {
+      const entries = history.filter(h => h.tank === tankId).sort((a, b) => a.date === b.date ? a.id - b.id : new Date(a.date) - new Date(b.date));
+      let running = 0;
+      return entries.map(e => {
+        running += e.type === 'Receiving' ? e.qty : -e.qty;
+        return {...e, balance: running};
+      });
+    }
+
+    function getDefaultDateRange() {
+      const today = new Date();
+      const past = new Date();
+      past.setDate(today.getDate() - 2);
+      const fmt = d => d.toISOString().split('T')[0];
+      return {from: fmt(past), to: fmt(today)};
+    }
+
+    function openTransModal(tankId) {
+      const tank = tanks.find(t => t.id === tankId);
+      currentTransTank = tank;
+      document.getElementById('transSub').innerHTML = `Tank: <b>${tank.name}</b> &nbsp;|&nbsp; Current Balance: <b>${tank.stock.toLocaleString('en-IN')} KG</b>`;
+
+      currentTransEntries = computeEntriesWithBalance(tankId);
+
+      const range = getDefaultDateRange();
+      document.getElementById('tfSearch').value = '';
+      document.getElementById('tfFrom').value = range.from;
+      document.getElementById('tfTo').value = range.to;
+      document.getElementById('tfStatus').value = 'All';
+
+      renderTransTable(getFilteredEntries());
+      transOverlay.classList.add('open');
+    }
+
+    function getFilteredEntries() {
+      const from = document.getElementById('tfFrom').value;
+      const to = document.getElementById('tfTo').value;
+      const status = document.getElementById('tfStatus').value;
+      const term = document.getElementById('tfSearch').value.trim().toLowerCase();
+
+      return currentTransEntries.filter(e => {
+        if (from && e.date < from) return false;
+        if (to && e.date > to) return false;
+        if (status !== 'All' && e.type !== status) return false;
+
+        if (term) {
+          const haystack = [
+            e.date,
+            e.type,
+            e.qty,
+            e.initReading ?? '',
+            e.closeReading ?? '',
+            e.balance,
+            e.issueTo || '',
+            e.party || ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTransTable(entries) {
+      const rows = entries;
+
+      document.getElementById('transBody').innerHTML = rows.map((e, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${e.date}</td>
+      <td>${e.initReading !== null && e.initReading !== undefined ? e.initReading.toLocaleString('en-IN') : '—'}</td>
+      <td>${e.closeReading !== null && e.closeReading !== undefined ? e.closeReading.toLocaleString('en-IN') : '—'}</td>
+      <td class="qty-recv">${e.type === 'Receiving' ? e.qty.toLocaleString('en-IN') : ''}</td>
+      <td class="qty-issue">${e.type === 'Issue' ? e.qty.toLocaleString('en-IN') : ''}</td>
+      <td>${e.balance.toLocaleString('en-IN')}</td>
+      <td>${e.issueTo || '—'}</td>
+      <td>${e.party || ''}</td>
+      <td><button class="edit-btn" onclick="openEditModal(${e.id})">Edit</button></td>
+    </tr>
+  `).join('') || `<tr><td colspan="10" style="color:var(--text-faint); text-align:center; padding:20px;">No transactions match the selected filters</td></tr>`;
+
+      const totalRecv = entries.filter(e => e.type === 'Receiving').reduce((s, e) => s + e.qty, 0);
+      const totalIssue = entries.filter(e => e.type === 'Issue').reduce((s, e) => s + e.qty, 0);
+      document.getElementById('transSummary').innerHTML = `
+    <span>Entries: <b>${entries.length}</b></span>
+    <span class="s-recv">Total Received: <b>${totalRecv.toLocaleString('en-IN')} KG</b></span>
+    <span class="s-issue">Total Issued: <b>${totalIssue.toLocaleString('en-IN')} KG</b></span>
+  `;
+    }
+
+    function liveFilter() {renderTransTable(getFilteredEntries());}
+
+    ['tfSearch', 'tfFrom', 'tfTo'].forEach(id => {
+      document.getElementById(id).addEventListener('input', liveFilter);
+    });
+    document.getElementById('tfStatus').addEventListener('change', liveFilter);
+
+    document.getElementById('tfReset').addEventListener('click', () => {
+      const range = getDefaultDateRange();
+      document.getElementById('tfSearch').value = '';
+      document.getElementById('tfFrom').value = range.from;
+      document.getElementById('tfTo').value = range.to;
+      document.getElementById('tfStatus').value = 'All';
+      renderTransTable(getFilteredEntries());
+    });
+
+    document.getElementById('tfDownload').addEventListener('click', () => {
+      const entries = getFilteredEntries();
+      const header = ['S.N', 'Date', 'Initial (KG)', 'Closing (KG)', 'Received (KG)', 'Issue (KG)', 'Balance (KG)', 'Issue To', 'Remark'];
+      const rows = entries.map((e, idx) => [
+        idx + 1,
+        e.date,
+        e.initReading ?? '',
+        e.closeReading ?? '',
+        e.type === 'Receiving' ? e.qty : '',
+        e.type === 'Issue' ? e.qty : '',
+        e.balance,
+        e.issueTo || '',
+        (e.party || '').replace(/,/g, ';')
+      ]);
+      const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentTransTank ? currentTransTank.name : 'tank'}_ledger.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function closeTransModal() {transOverlay.classList.remove('open');}
+    document.getElementById('transClose').addEventListener('click', closeTransModal);
+    transOverlay.addEventListener('click', e => {if (e.target === transOverlay) closeTransModal();});
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {closeModal(); closeTransModal(); closeValveConfirm(); closeEditModal(); closeSettingsModal();}
+    });
+
+    /* ================= EDIT ENTRY MODAL ================= */
+    const editOverlay = document.getElementById('editOverlay');
+    const eInit = document.getElementById('eInitReading');
+    const eClose = document.getElementById('eClosingReading');
+    const eQty = document.getElementById('eQty');
+    let editingEntryId = null;
+
+    function openEditModal(entryId) {
+      const entry = history.find(h => h.id === entryId);
+      if (!entry) return;
+      editingEntryId = entryId;
+      const tank = tanks.find(t => t.id === entry.tank);
+
+      document.getElementById('editSub').innerHTML = `Tank: <b>${tank.name}</b>`;
+      document.getElementById('eId').value = entry.id;
+      document.getElementById('eDate').value = entry.date;
+      document.getElementById('eType').value = entry.type;
+      eInit.value = entry.initReading ?? '';
+      eClose.value = entry.closeReading ?? '';
+      eQty.value = entry.qty;
+      document.getElementById('eIssueTo').value = entry.issueTo || 'Glue Plant';
+      document.getElementById('eRemarks').value = entry.party || '';
+      document.getElementById('editMsg').textContent = '';
+      document.getElementById('editMsg').className = 'form-msg';
+
+      toggleEditFields();
+      editOverlay.classList.add('open');
+    }
+
+    function toggleEditFields() {
+      const type = document.getElementById('eType').value;
+      document.getElementById('eFieldInit').style.display = type === 'Receiving' ? '' : 'none';
+      document.getElementById('eFieldClose').style.display = type === 'Receiving' ? '' : 'none';
+      document.getElementById('eFieldIssueTo').style.display = type === 'Issue' ? '' : 'none';
+    }
+    document.getElementById('eType').addEventListener('change', toggleEditFields);
+
+    function recalcEditReadings(changed) {
+      const init = parseFloat(eInit.value);
+      const close = parseFloat(eClose.value);
+      const qty = parseFloat(eQty.value);
+      const hasInit = eInit.value.trim() !== '' && !isNaN(init);
+      const hasClose = eClose.value.trim() !== '' && !isNaN(close);
+      const hasQty = eQty.value.trim() !== '' && !isNaN(qty);
+      const sign = document.getElementById('eType').value === 'Receiving' ? 1 : -1;
+
+      if (changed !== 'qty' && hasInit && hasClose) {
+        eQty.value = Math.abs(close - init);
+      } else if (changed !== 'close' && hasInit && hasQty) {
+        eClose.value = init + sign * qty;
+      } else if (changed !== 'init' && hasClose && hasQty) {
+        eInit.value = close - sign * qty;
+      }
+    }
+    eInit.addEventListener('input', () => recalcEditReadings('init'));
+    eClose.addEventListener('input', () => recalcEditReadings('close'));
+    eQty.addEventListener('input', () => recalcEditReadings('qty'));
+
+    function closeEditModal() {editOverlay.classList.remove('open'); editingEntryId = null;}
+    document.getElementById('editClose').addEventListener('click', closeEditModal);
+    editOverlay.addEventListener('click', e => {if (e.target === editOverlay) closeEditModal();});
+
+    document.getElementById('editForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const entry = history.find(h => h.id === editingEntryId);
+      if (!entry) return;
+      const tank = tanks.find(t => t.id === entry.tank);
+      const msg = document.getElementById('editMsg');
+
+      const newQty = parseFloat(eQty.value);
+      const newType = document.getElementById('eType').value;
+      const newDate = document.getElementById('eDate').value;
+      const newRemarks = document.getElementById('eRemarks').value.trim();
+
+      if (newQty <= 0 || isNaN(newQty)) {msg.className = 'form-msg err'; msg.textContent = 'Enter a valid quantity.'; return;}
+
+      const oldEffect = entry.type === 'Receiving' ? entry.qty : -entry.qty;
+      const newEffect = newType === 'Receiving' ? newQty : -newQty;
+      const projectedStock = tank.stock - oldEffect + newEffect;
+
+      if (projectedStock < 0) {msg.className = 'form-msg err'; msg.textContent = 'This change would make stock negative.'; return;}
+      if (projectedStock > tank.capacity) {msg.className = 'form-msg err'; msg.textContent = 'This change would exceed tank capacity.'; return;}
+
+      msg.className = 'form-msg'; msg.textContent = 'Saving to sheet…';
+
+      try {
+        const payload = {
+          action: 'updateEntry',
+          id: entry.id,
+          date: newDate, type: newType, tank: entry.tank, qty: newQty,
+          initReading: newType === 'Receiving' && eInit.value.trim() !== '' ? parseFloat(eInit.value) : '',
+          closeReading: newType === 'Receiving' && eClose.value.trim() !== '' ? parseFloat(eClose.value) : '',
+          issueTo: newType === 'Issue' ? document.getElementById('eIssueTo').value : '',
+          remark: newRemarks
+        };
+        await apiPost(payload);
+        msg.className = 'form-msg ok';
+        msg.textContent = 'Entry updated.';
+        await loadData();
+        currentTransEntries = computeEntriesWithBalance(currentTransTank.id);
+        renderTransTable(getFilteredEntries());
+        setTimeout(closeEditModal, 700);
+      } catch (err) {
+        console.error(err);
+        msg.className = 'form-msg err';
+        msg.textContent = 'Update failed: ' + err.message;
+      }
+    });
+
+    document.getElementById('eDelete').addEventListener('click', () => {
+      const entry = history.find(h => h.id === editingEntryId);
+      if (!entry) return;
+
+      pendingDeleteId = entry.id;
+      pendingValve = null;
+
+      document.getElementById('valveConfirmSub').innerHTML =
+        `Kya aap is <b>${entry.type}</b> entry (${entry.qty.toLocaleString('en-IN')} KG, ${entry.date}) ko delete karna chahte ho? Ye action wapas nahi ho sakta.`;
+      document.getElementById('valveConfirmYes').textContent = 'Yes, Delete';
+
+      document.getElementById('valveConfirmOverlay').classList.add('open');
+    });
+
+    /* ================= TANK CAPACITY SETTINGS MODAL ================= */
+    const settingsOverlay = document.getElementById('settingsOverlay');
+
+    function openSettingsModal() {
+      const fieldsWrap = document.getElementById('settingsFields');
+      fieldsWrap.innerHTML = tanks.map(t => `
+        <div class="field">
+          <label>${t.name} — Capacity (KG)</label>
+          <input type="number" min="1" step="1" class="settings-capacity-input" data-tank="${t.id}" value="${t.capacity}">
+        </div>
+      `).join('');
+      document.getElementById('settingsMsg').textContent = '';
+      document.getElementById('settingsMsg').className = 'form-msg';
+      settingsOverlay.classList.add('open');
+    }
+
+    function closeSettingsModal() {settingsOverlay.classList.remove('open');}
+
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('settingsClose').addEventListener('click', closeSettingsModal);
+    settingsOverlay.addEventListener('click', e => {if (e.target === settingsOverlay) closeSettingsModal();});
+
+    document.getElementById('settingsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = document.getElementById('settingsMsg');
+      const inputs = document.querySelectorAll('.settings-capacity-input');
+      const capacities = [];
+      for (const inp of inputs) {
+        const val = parseFloat(inp.value);
+        if (isNaN(val) || val <= 0) {
+          msg.className = 'form-msg err';
+          msg.textContent = 'Enter valid capacity values for all tanks.';
+          return;
+        }
+        capacities.push({tank: inp.dataset.tank, capacity: val});
+      }
+
+      msg.className = 'form-msg'; msg.textContent = 'Saving to sheet…';
+      try {
+        await apiPost({action: 'updateCapacities', capacities});
+        msg.className = 'form-msg ok';
+        msg.textContent = 'Capacities updated.';
+        await loadData();
+        setTimeout(closeSettingsModal, 700);
+      } catch (err) {
+        console.error(err);
+        msg.className = 'form-msg err';
+        msg.textContent = 'Save failed: ' + err.message;
+      }
+    });
+
+    /* ================= INIT ================= */
+    loadData();
+
+    /* ================= AUTO REFRESH (polling) ================= */
+    // Har 10 second mein background mein data check karega, bina page reload kiye.
+    // Agar koi modal khula hai to us waqt refresh skip karega, taaki type karte waqt disturb na ho.
+    setInterval(() => {
+      const anyModalOpen = document.querySelector('.modal-overlay.open');
+      if (!anyModalOpen) {
+        loadData();
+      }
+    }, 10000);
+  </script>
+</body>
+
+</html>
