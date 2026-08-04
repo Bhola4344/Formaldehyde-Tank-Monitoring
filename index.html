@@ -478,30 +478,45 @@
 
     /* ===== MODAL (entry) ===== */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(21, 38, 34, .45);
-      backdrop-filter: blur(2px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 20px;
-    }
+  position: fixed;
+  inset: 0;
+  background: rgba(21, 38, 34, .45);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal-overlay::-webkit-scrollbar {
+  display: none;
+}
 
     .modal-overlay.open {
       display: flex;
     }
 
-    .modal-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-bright);
-      border-radius: 8px;
-      width: 100%;
-      max-width: 460px;
-      padding: 22px 24px 20px;
-      box-shadow: 0 20px 50px rgba(21, 38, 34, .25);
-    }
+   .modal-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 460px;
+  padding: 22px 24px 20px;
+  box-shadow: 0 20px 50px rgba(21, 38, 34, .25);
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.modal-box::-webkit-scrollbar {
+  display: none;
+}
 
     .modal-box.wide {
       max-width: 980px;
@@ -749,16 +764,20 @@
       color: var(--amber);
     }
 
-    .trans-scroll {
-      max-height: 440px;
-      overflow-y: auto;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin-top: 4px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
+   .trans-scroll {
+  max-height: 440px;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.trans-scroll::-webkit-scrollbar {
+  display: none;
+}
     .trans-scroll table {
       width: 100%;
     }
@@ -876,7 +895,7 @@
       }
     }
 
-    @media (max-width:640px) {
+   @media (max-width:640px) {
       .tank-grid {
         grid-template-columns: 1fr;
         max-width: 260px;
@@ -916,6 +935,10 @@
 
       .clock {
         text-align: left;
+      }
+
+      .trans-scroll {
+        max-height: 55vh;
       }
     }
 
@@ -1253,6 +1276,67 @@
     #ledgerResultMsg.warn {
       color: var(--amber);
     }
+
+/* ===== CUSTOM CALENDAR ===== */
+.cal-input-wrap { position: relative; }
+
+.cal-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 200;
+  width: 240px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(21,38,34,.18);
+  padding: 10px;
+  font-family: var(--font-mono);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.cal-popup.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.cal-head {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom: 8px;
+}
+.cal-head button {
+  background:none; border:none; cursor:pointer;
+  color: var(--teal-dark); font-size:16px; padding:2px 8px; border-radius:4px;
+}
+.cal-head button:hover { background: var(--bg-panel-raised); }
+.cal-title { font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color: var(--text-primary); }
+.cal-grid { display:grid; grid-template-columns: repeat(7,1fr); gap:2px; }
+.cal-dow { font-size:9px; text-align:center; color: var(--text-faint); padding:4px 0; text-transform:uppercase; }
+.cal-day {
+  font-size:11px; text-align:center; padding:6px 0; border-radius:5px;
+  cursor:pointer; color: var(--text-primary); background:transparent; border:none;
+  transition: background .15s, color .15s, transform .1s;
+}
+.cal-day:hover { background: rgba(14,124,116,.12); }
+.cal-day.muted { color: var(--text-faint); opacity:.4; cursor:default; }
+.cal-day.today { border:1px solid var(--teal); }
+.cal-day.selected { background: var(--teal); color:#fff; font-weight:700; }
+.cal-day.selected:hover { background: var(--teal-dark); }
+.cal-foot { display:flex; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+.cal-foot button {
+  font-size:10px; text-transform:uppercase; letter-spacing:.5px; font-weight:600;
+  background:none; border:none; cursor:pointer; color: var(--teal-dark); padding:4px 6px;
+}
+.cal-foot button:hover { text-decoration:underline; }
+
+/* smooth flash when list updates after date select */
+.trans-scroll.flash { animation: tableFlash .45s ease; }
+@keyframes tableFlash {
+  0% { opacity:.3; transform: translateY(-2px); }
+  100% { opacity:1; transform: translateY(0); }
+}
   </style>
 </head>
 
@@ -2563,239 +2647,176 @@
     }
 
     function processSAPLedger(rows) {
-      const header = rows[0];
-      const cMaterial = findCol(header, 'material');
-      const cDesc = findCol(header, 'material description', 'description');
-      const cLoc = findCol(header, 'location', 'storage location', 'sloc');
-      const cType = findCol(header, 'm.type', 'movement type', 'mtype');
-      const cDoc = findCol(header, 'material document', 'document');
-      const cQty = findCol(header, 'qty', 'quantity');
-      const cDate = findCol(header, 'posting date', 'date');
+  const header = rows[0];
+  const cMaterial = findCol(header, 'material');
+  const cDesc = findCol(header, 'material description', 'description');
+  const cLoc = findCol(header, 'location', 'storage location', 'sloc');
+  const cType = findCol(header, 'm.type', 'movement type', 'mtype');
+  const cDoc = findCol(header, 'material document', 'document');
+  const cQty = findCol(header, 'qty', 'quantity');
+  const cDate = findCol(header, 'posting date', 'date');
 
-      const data = rows.slice(1).filter(r => r && r.length && r[cMaterial] !== undefined && r[cMaterial] !== '');
+  const data = rows.slice(1).filter(r => r && r.length && r[cMaterial] !== undefined && r[cMaterial] !== '');
 
-      const parsed = data.map((r, order) => ({
-        material: r[cMaterial],
-        desc: cDesc >= 0 ? r[cDesc] : '',
-        loc: cLoc >= 0 ? r[cLoc] : '',
-        mtype: String(r[cType]).trim(),
-        doc: r[cDoc],
-        qty: parseQty(r[cQty]),
-        dateRaw: r[cDate],
-        dateKey: toDateKey(r[cDate]),
-        order
-      }));
+  const parsed = data.map((r, order) => ({
+    material: r[cMaterial],
+    desc: cDesc >= 0 ? r[cDesc] : '',
+    loc: cLoc >= 0 ? r[cLoc] : '',
+    mtype: String(r[cType]).trim(),
+    doc: r[cDoc],
+    qty: parseQty(r[cQty]),
+    dateRaw: r[cDate],
+    dateKey: toDateKey(r[cDate]),
+    order
+  }));
 
-      const status = new Array(parsed.length).fill('OK');
-      const note = new Array(parsed.length).fill('');
-      const WINDOW_DAYS = 3;
+  const status = new Array(parsed.length).fill('OK');
+  const note = new Array(parsed.length).fill('');
+  const WINDOW_DAYS = 3;      // Set 1 / Set 2 matching ke liye window
+  const TRACE_DAYS = 15;      // 311 vs Tank Issue trace karne ki max range
 
-      const byMaterial = {};
-      parsed.forEach((r, i) => {
-        if (!byMaterial[r.material]) byMaterial[r.material] = [];
-        byMaterial[r.material].push(i);
+  const byMaterial = {};
+  parsed.forEach((r, i) => {
+    if (!byMaterial[r.material]) byMaterial[r.material] = [];
+    byMaterial[r.material].push(i);
+  });
+
+  // idxList me se refDate ke sabse kareeb wala index (window ke andar) dhoondo
+  function pickClosest(idxList, refDate) {
+    let bestPos = -1, bestDiff = Infinity;
+    idxList.forEach((idx, pos) => {
+      const diff = Math.abs(daysBetweenKeys(refDate, parsed[idx].dateKey));
+      if (diff < bestDiff) {bestDiff = diff; bestPos = pos;}
+    });
+    return bestDiff <= WINDOW_DAYS ? bestPos : -1;
+  }
+
+  Object.values(byMaterial).forEach(idxs => {
+    function groupByAbsQty(filterFn) {
+      const g = {};
+      idxs.filter(filterFn).forEach(i => {
+        const k = Math.abs(parsed[i].qty);
+        if (!g[k]) g[k] = [];
+        g[k].push(i);
       });
-
-      function toEvt(i) {
-        return {idx: i, qty: parsed[i].qty, dateKey: parsed[i].dateKey, order: parsed[i].order};
-      }
-      let allUnmatchedBlocks = [];
-
-      // SAP ledger ki sabse purani date nikalo, 2 din ka buffer peeche lo
-      const sapDates = parsed.map(r => r.dateKey).filter(Boolean);
-      const minSapDate = sapDates.length ? sapDates.reduce((a, b) => (a < b ? a : b)) : null;
-
-      function shiftDateKey(dateKey, days) {
-        const d = new Date(dateKey);
-        d.setDate(d.getDate() + days);
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      const BUFFER_DAYS = 0;
-      const tankFilterStartDate = minSapDate ? shiftDateKey(minSapDate, -BUFFER_DAYS) : null;
-
-      Object.values(byMaterial).forEach(idxs => {
-        const all313pos = idxs.filter(i => parsed[i].mtype === '313' && parsed[i].qty > 0);
-        const all315pos = idxs.filter(i => parsed[i].mtype === '315' && parsed[i].qty > 0);
-        const all313neg = idxs.filter(i => parsed[i].mtype === '313' && parsed[i].qty < 0);
-
-        // ===== TIER 1: exact-same-qty ke andar hi 313(+) <-> 315(+) match karo =====
-        // (yehi 99% real cases hain — split alag, rare, Tier 2 mein handle hoga)
-        function groupByQty(list, absVal) {
-          const g = {};
-          list.forEach(i => {
-            const k = absVal ? Math.abs(parsed[i].qty) : parsed[i].qty;
-            if (!g[k]) g[k] = [];
-            g[k].push(i);
-          });
-          return g;
-        }
-        const g313pos = groupByQty(all313pos, false);
-        const g315pos = groupByQty(all315pos, false);
-
-        const matchedBlocks = [];
-        const leftoverAIdx = [];
-        const leftoverBIdx = [];
-
-        const allQtyKeys = new Set([...Object.keys(g313pos), ...Object.keys(g315pos)]);
-        allQtyKeys.forEach(qtyKey => {
-          const aEvts = (g313pos[qtyKey] || []).map(toEvt);
-          const bEvts = (g315pos[qtyKey] || []).map(toEvt);
-          const {blocks, leftovers} = fifoBalanceMatch(aEvts, bEvts, WINDOW_DAYS);
-          blocks.forEach(b => matchedBlocks.push(b));
-          leftovers.forEach(ev => {
-            if (ev.side === 'A') leftoverAIdx.push(ev.idx); else leftoverBIdx.push(ev.idx);
-          });
-        });
-
-        // ===== TIER 2: jo bacha (genuine split cases), unko cross-qty sum se match try karo =====
-        const leftoverA = leftoverAIdx.map(toEvt);
-        const leftoverB = leftoverBIdx.map(toEvt);
-        const tier2 = fifoBalanceMatch(leftoverA, leftoverB, WINDOW_DAYS);
-        tier2.blocks.forEach(b => matchedBlocks.push(b));
-        const leftoverPosA = tier2.leftovers.filter(ev => ev.side === 'A');
-        const leftoverPosB = tier2.leftovers.filter(ev => ev.side === 'B');
-
-        // ===== STEP 2: har complete 313/315 block ke liye, matching 313(-) dhoondo (direct-to-C3) =====
-        // FIX: pehle sliding-window subset-sum use karte hain (isse ek exact single
-        // match kabhi bhi kisi pehle wale overshoot ki wajah se discard nahi hota).
-        let negPool = all313neg.map(i => ({idx: i, qty: Math.abs(parsed[i].qty), dateKey: parsed[i].dateKey, order: parsed[i].order}));
-
-        matchedBlocks.forEach(block => {
-          const target = block.qty;
-          const nearby = negPool.filter(n =>
-            Math.abs(daysBetweenKeys(block.startDate, n.dateKey)) <= WINDOW_DAYS ||
-            Math.abs(daysBetweenKeys(block.endDate, n.dateKey)) <= WINDOW_DAYS
-          ).sort((a, b) => {
-            // Sabse pehle SAME/CLOSEST date wale candidate ko priority do,
-            // taaki same-day ka sahi partner kabhi bhi kisi doosri date ke
-            // entry se "chori" na ho.
-            const da = Math.min(
-              Math.abs(daysBetweenKeys(block.startDate, a.dateKey)),
-              Math.abs(daysBetweenKeys(block.endDate, a.dateKey))
-            );
-            const db = Math.min(
-              Math.abs(daysBetweenKeys(block.startDate, b.dateKey)),
-              Math.abs(daysBetweenKeys(block.endDate, b.dateKey))
-            );
-            if (da !== db) return da - db;
-            return a.order - b.order;
-          });
-
-          const taken = slidingWindowTargetMatch(nearby, target);
-          if (taken && taken.length) {
-            negPool = negPool.filter(n => !taken.includes(n));
-          } else {
-            allUnmatchedBlocks.push(block); // Pattern A candidate — ab isko Tank Receiving se verify karenge
-          }
-        });
-
-        const unmatchedPos = [...leftoverPosA, ...leftoverPosB];
-
-        negPool.forEach(n => {
-          const partner = unmatchedPos
-            .filter(p =>
-              !p.used &&
-              Math.abs(p.qty - n.qty) < 0.01 &&
-              Math.abs(daysBetweenKeys(n.dateKey, p.dateKey)) <= WINDOW_DAYS
-            )
-            .sort((a, b) =>
-              Math.abs(daysBetweenKeys(n.dateKey, a.dateKey)) -
-              Math.abs(daysBetweenKeys(n.dateKey, b.dateKey))
-            )[0];
-
-          if (partner) {
-            partner.used = true;
-            const negDoc = parsed[n.idx].doc;
-            const posDoc = parsed[partner.idx].doc;
-            const posType = parsed[partner.idx].mtype; // '313' ya '315'
-            const missingLeg = posType === '313' ? '315' : '313';
-            status[n.idx] = 'CHECK';
-            note[n.idx] = `Doc ${posDoc} ka ${missingLeg} nahi hua hai (isse related outgoing 313(-) Doc ${negDoc} hai)`;
-            status[partner.idx] = 'CHECK';
-            note[partner.idx] = `Doc ${posDoc} ka ${missingLeg} nahi hua hai`;
-          } else {
-            status[n.idx] = 'CHECK';
-            note[n.idx] = '313(-) ka koi matching 313(+)/315(+) transfer nahi mila (single-sided gap)';
-          }
-        });
-
-        unmatchedPos.forEach(p => {
-          if (!p.used) {
-            status[p.idx] = 'CHECK';
-            note[p.idx] = p.side === 'A'
-              ? '313(+) ka matching 315(+) qty nahi mila (single-sided gap)'
-              : '315(+) ka matching 313(+) qty nahi mila (single-sided gap)';
-          }
-        });
-      });
-
-      // ===== STEP 3.5: Pattern-A blocks (matched 313+315, koi negative-313 nahi mila) <-> Tank Receiving cross-check =====
-      const tankReceivings = history.filter(h =>
-        h.type === 'Receiving' && (!tankFilterStartDate || h.date >= tankFilterStartDate)
-      ).map((h, order) => ({qty: h.qty, dateKey: h.date, order}));
-      let recvPool = tankReceivings.slice();
-
-      allUnmatchedBlocks.forEach(block => {
-        const target = block.qty;
-        const nearby = recvPool.filter(r =>
-          Math.abs(daysBetweenKeys(block.startDate, r.dateKey)) <= WINDOW_DAYS ||
-          Math.abs(daysBetweenKeys(block.endDate, r.dateKey)) <= WINDOW_DAYS
-        ).sort((a, b) => {
-          const da = Math.min(
-            Math.abs(daysBetweenKeys(block.startDate, a.dateKey)),
-            Math.abs(daysBetweenKeys(block.endDate, a.dateKey))
-          );
-          const db = Math.min(
-            Math.abs(daysBetweenKeys(block.startDate, b.dateKey)),
-            Math.abs(daysBetweenKeys(block.endDate, b.dateKey))
-          );
-          if (da !== db) return da - db;
-          return a.order - b.order;
-        });
-
-        const taken = slidingWindowTargetMatch(nearby, target);
-        if (taken && taken.length) {
-          recvPool = recvPool.filter(r => !taken.includes(r));
-        } else {
-          [...block.aRefs, ...block.bRefs].forEach(ev => {
-            status[ev.idx] = 'CHECK';
-            note[ev.idx] = `SAP mein 313+315 receiving complete hai (Qty ${block.qty}) par Tank ke Receiving history mein iska koi match nahi mila`;
-          });
-        }
-      });
-
-      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
-
-      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
-
-      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
-      const tankIssues = history.filter(h =>
-        h.type === 'Issue' && (!tankFilterStartDate || h.date >= tankFilterStartDate)
-      ).map((h, order) => ({qty: h.qty, dateKey: h.date, order}));
-      const sap311 = parsed.map((r, i) => ({r, i}))
-        .filter(x => x.r.mtype === '311')
-        .map(x => ({idx: x.i, qty: Math.abs(x.r.qty), dateKey: x.r.dateKey, order: x.r.order}));
-
-      const issueMatch = fifoBalanceMatch(tankIssues, sap311, WINDOW_DAYS);
-      const doubtfulIssues = [];
-      issueMatch.leftovers.forEach(ev => {
-        if (ev.side === 'A') {
-          doubtfulIssues.push({
-            source: 'Tank', date: ev.dateKey, qty: ev.qty,
-            note: 'Tank mein Issue hua par SAP mein matching 311 nahi mila'
-          });
-        } else {
-          status[ev.idx] = 'CHECK';
-          note[ev.idx] = 'SAP mein 311 hai par Tank history mein matching Issue nahi mila';
-        }
-      });
-
-      return {parsed, status, note, doubtfulIssues};
+      Object.keys(g).forEach(k => g[k].sort((a, b) =>
+        parsed[a].dateKey.localeCompare(parsed[b].dateKey) || parsed[a].order - parsed[b].order
+      ));
+      return g;
     }
+
+    const gNeg313 = groupByAbsQty(i => parsed[i].mtype === '313' && parsed[i].qty < 0);
+    const gPos315 = groupByAbsQty(i => parsed[i].mtype === '315' && parsed[i].qty > 0);
+    const gPos313 = groupByAbsQty(i => parsed[i].mtype === '313' && parsed[i].qty > 0);
+
+    const allQtyKeys = new Set([...Object.keys(gNeg313), ...Object.keys(gPos315), ...Object.keys(gPos313)]);
+
+    allQtyKeys.forEach(qtyKey => {
+      const negList = gNeg313[qtyKey] || [];
+      const posA = gPos315[qtyKey] || [];
+      const posB = gPos313[qtyKey] || [];
+
+      // ===== SET 1: -313 + +315 + +313 (same qty, teeno) =====
+      while (negList.length && posA.length && posB.length) {
+        const negIdx = negList[0];
+        const refDate = parsed[negIdx].dateKey;
+        const aPos = pickClosest(posA, refDate);
+        const bPos = pickClosest(posB, refDate);
+        if (aPos === -1 || bPos === -1) break;
+        negList.shift();
+        posA.splice(aPos, 1);
+        posB.splice(bPos, 1);
+        // teeno already 'OK' hain, kuch karne ki zarurat nahi
+      }
+
+      // ===== SET 2: bacha hua +313 & +315 (same qty, dono positive) =====
+      while (posA.length && posB.length) {
+        const aIdx = posA[0];
+        const refDate = parsed[aIdx].dateKey;
+        const bPos = pickClosest(posB, refDate);
+        if (bPos === -1) break;
+        posA.shift();
+        posB.splice(bPos, 1);
+      }
+
+      // ===== bacha hua = single-sided gap, CHECK maar do =====
+      negList.forEach(i => {
+        status[i] = 'CHECK';
+        note[i] = '313(-) ka matching set (315+ / 313+) nahi mila';
+      });
+      posA.forEach(i => {
+        status[i] = 'CHECK';
+        note[i] = '315(+) ka matching qty leg nahi mila';
+      });
+      posB.forEach(i => {
+        status[i] = 'CHECK';
+        note[i] = '313(+) ka matching qty leg nahi mila';
+      });
+    });
+  });
+
+  // ===== STEP FINAL: 311(-) vs Tank Issue history =====
+  const sap311 = parsed
+    .map((r, i) => ({r, i}))
+    .filter(x => x.r.mtype === '311')
+    .map(x => ({idx: x.i, qty: Math.abs(x.r.qty), dateKey: x.r.dateKey}))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+  const tankIssuesRaw = history
+    .filter(h => h.type === 'Issue')
+    .map(h => ({qty: h.qty, dateKey: h.date, used: false}));
+
+  const doubtfulIssues = [];
+
+  sap311.forEach(s => {
+    let matchPos = -1;
+    // pehle same date, fir ±1, ±2... trace karo
+    for (let offset = 0; offset <= TRACE_DAYS && matchPos === -1; offset++) {
+      for (let pos = 0; pos < tankIssuesRaw.length; pos++) {
+        const t = tankIssuesRaw[pos];
+        if (t.used) continue;
+        if (Math.abs(t.qty - s.qty) > 0.01) continue;
+        if (Math.abs(daysBetweenKeys(s.dateKey, t.dateKey)) === offset) {
+          matchPos = pos;
+          break;
+        }
+      }
+    }
+    if (matchPos !== -1) {
+      tankIssuesRaw[matchPos].used = true;
+    } else {
+      status[s.idx] = 'CHECK';
+      note[s.idx] = `311(-) Qty ${s.qty} ka Tank Issue history me ${TRACE_DAYS} din tak koi match nahi mila`;
+    }
+  });
+
+  // Tank ki jo Issue entries kisi SAP 311 se match nahi hui
+  tankIssuesRaw.forEach(t => {
+    if (!t.used) {
+      doubtfulIssues.push({
+        source: 'Tank', date: t.dateKey, qty: t.qty,
+        note: 'Tank Issue ka SAP 311 me koi match nahi mila'
+      });
+    }
+  });
+
+  // Duplicate SAP 311 detection: same qty + same date 2 ya usse zyada baar
+  const seenKey = {};
+  sap311.forEach(s => {
+    const key = s.dateKey + '|' + s.qty;
+    seenKey[key] = (seenKey[key] || 0) + 1;
+  });
+  sap311.forEach(s => {
+    const key = s.dateKey + '|' + s.qty;
+    if (seenKey[key] > 1) {
+      status[s.idx] = 'CHECK';
+      note[s.idx] = (note[s.idx] ? note[s.idx] + ' | ' : '') +
+        `DUPLICATE SAP 311 entry (Qty ${s.qty}, Date ${s.dateKey}, ${seenKey[key]} baar mila)`;
+    }
+  });
+
+  return {parsed, status, note, doubtfulIssues};
+}
 
     function buildOutputWorkbook(parsed, status, note, doubtfulIssues) {
       const headerRow = ['Material', 'Material Description', 'Location', 'M.Type', 'Material Document', 'Qty', 'Posting Date', 'Status', 'Note (missing/duplicate leg)'];
@@ -2860,6 +2881,137 @@
 
     /* ================= INIT ================= */
     loadData();
+/* ================= CUSTOM CALENDAR (replaces native date picker) ================= */
+function attachCustomCalendar(input) {
+  if (!input || input.dataset.calAttached) return;
+  input.dataset.calAttached = '1';
+  input.type = 'text';           // native calendar hata do
+  input.readOnly = true;
+  input.style.cursor = 'pointer';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'cal-input-wrap';
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+
+  const popup = document.createElement('div');
+  popup.className = 'cal-popup';
+  wrap.appendChild(popup);
+
+  function pad(n) {return String(n).padStart(2, '0');}
+  function toISO(d) {return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;}
+  function isoToDate(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  let viewDate = new Date();
+  let selectedISO = input.value || '';
+
+  function render() {
+    const y = viewDate.getFullYear(), m = viewDate.getMonth();
+    const first = new Date(y, m, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const daysInPrevMonth = new Date(y, m, 0).getDate();
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const todayISO = toISO(new Date());
+
+    let cellsHtml = '';
+    for (let i = startDow - 1; i >= 0; i--) {
+      cellsHtml += `<button type="button" class="cal-day muted" disabled>${daysInPrevMonth - i}</button>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${y}-${pad(m + 1)}-${pad(d)}`;
+      const cls = ['cal-day'];
+      if (iso === todayISO) cls.push('today');
+      if (iso === selectedISO) cls.push('selected');
+      cellsHtml += `<button type="button" class="${cls.join(' ')}" data-iso="${iso}">${d}</button>`;
+    }
+    const trailing = (7 - ((startDow + daysInMonth) % 7)) % 7;
+    for (let d = 1; d <= trailing; d++) {
+      cellsHtml += `<button type="button" class="cal-day muted" disabled>${d}</button>`;
+    }
+
+    popup.innerHTML = `
+      <div class="cal-head">
+        <button type="button" class="cal-prev">&lsaquo;</button>
+        <span class="cal-title">${monthNames[m]} ${y}</span>
+        <button type="button" class="cal-next">&rsaquo;</button>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-dow">Su</div><div class="cal-dow">Mo</div><div class="cal-dow">Tu</div>
+        <div class="cal-dow">We</div><div class="cal-dow">Th</div><div class="cal-dow">Fr</div><div class="cal-dow">Sa</div>
+        ${cellsHtml}
+      </div>
+      <div class="cal-foot">
+        <button type="button" class="cal-today">Today</button>
+        <button type="button" class="cal-clear">Clear</button>
+      </div>`;
+
+    popup.querySelector('.cal-prev').addEventListener('click', () => {viewDate = new Date(y, m - 1, 1); render();});
+    popup.querySelector('.cal-next').addEventListener('click', () => {viewDate = new Date(y, m + 1, 1); render();});
+    popup.querySelectorAll('.cal-day[data-iso]').forEach(btn => {
+      btn.addEventListener('click', () => selectDate(btn.dataset.iso));
+    });
+    popup.querySelector('.cal-today').addEventListener('click', () => {
+      viewDate = new Date();
+      selectDate(toISO(new Date()));
+    });
+    popup.querySelector('.cal-clear').addEventListener('click', () => {
+      selectedISO = '';
+      input.value = '';
+      input.dispatchEvent(new Event('input', {bubbles: true}));
+      close();
+    });
+  }
+
+  function selectDate(iso) {
+    selectedISO = iso;
+    input.value = iso;
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    input.dispatchEvent(new Event('change', {bubbles: true}));
+    close();
+    // smooth flash so user sees the transaction list update instantly
+    document.querySelectorAll('.trans-scroll').forEach(el => {
+      el.classList.remove('flash');
+      void el.offsetWidth;
+      el.classList.add('flash');
+    });
+  }
+
+  function positionPopup() {
+    popup.style.left = '0'; popup.style.right = 'auto';
+    const rect = popup.getBoundingClientRect();
+    if (rect.right > window.innerWidth - 8) {
+      popup.style.left = 'auto'; popup.style.right = '0';
+    }
+  }
+
+  function open() {
+    selectedISO = input.value || '';
+    viewDate = selectedISO ? isoToDate(selectedISO) : new Date();
+    render();
+    popup.classList.add('open');
+    positionPopup();
+    document.addEventListener('click', outsideClick);
+  }
+  function close() {
+    popup.classList.remove('open');
+    document.removeEventListener('click', outsideClick);
+  }
+  function outsideClick(e) {if (!wrap.contains(e.target)) close();}
+
+  input.addEventListener('click', e => {
+    e.stopPropagation();
+    popup.classList.contains('open') ? close() : open();
+  });
+}
+
+['fDate', 'eDate', 'tfFrom', 'tfTo', 'atfFrom', 'atfTo'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) attachCustomCalendar(el);
+});
 
     /* ================= AUTO REFRESH (polling) ================= */
     // Har 10 second mein background mein data check karega, bina page reload kiye.
