@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,11 +5,6 @@
   <meta charset="UTF-8">
   <title>Formaldehyde Tank Monitor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#101f42">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
     href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
@@ -894,55 +888,8 @@
       }
 
       header {
-        flex-direction: row;
-        align-items: center;
-        flex-wrap: nowrap;
-        padding: 8px 12px;
-        gap: 8px;
-      }
-
-      .brand {
-        gap: 8px;
-        min-width: 0;
-      }
-
-      .brand-mark {
-        width: 26px;
-        height: 26px;
-        font-size: 11px;
-        flex-shrink: 0;
-      }
-
-      .brand-text {
-        min-width: 0;
-      }
-
-      .brand-text h1 {
-        font-size: 11.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .brand-text span {
-        font-size: 8.5px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        display: block;
-      }
-
-      .clock {
-        flex-shrink: 0;
-        text-align: right;
-      }
-
-      .clock .time {
-        font-size: 12px;
-      }
-
-      .clock .date {
-        font-size: 8px;
+        flex-direction: column;
+        align-items: flex-start;
       }
 
       .panel-title {
@@ -1240,6 +1187,72 @@
       background: var(--amber);
       animation: critPulse 1s infinite;
     }
+
+    #totalStockDisplay {
+      color: var(--teal-dark);
+      cursor: pointer;
+      transition: color .2s;
+    }
+
+    #totalStockDisplay:hover {
+      color: var(--teal);
+      text-decoration: underline;
+    }
+
+    /* ===== SAP LEDGER CROSS-CHECK ===== */
+    .ledger-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-panel-raised);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .ledger-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      background: #fff;
+    }
+
+    .ledger-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      flex-shrink: 0;
+    }
+
+    .ledger-btn:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    #ledgerResultMsg {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    #ledgerResultMsg.ok {
+      color: var(--green);
+    }
+
+    #ledgerResultMsg.err {
+      color: var(--red);
+    }
+
+    #ledgerResultMsg.warn {
+      color: var(--amber);
+    }
   </style>
 </head>
 
@@ -1277,9 +1290,27 @@
               d="M20.5 13.2l-1.55-.9c.05-.3.08-.6.08-.9s-.03-.6-.08-.9l1.55-.9a.75.75 0 0 0 .28-1.02l-1.5-2.6a.75.75 0 0 0-.98-.3l-1.6.72a6.9 6.9 0 0 0-1.55-.9l-.24-1.75a.75.75 0 0 0-.74-.65h-3a.75.75 0 0 0-.74.65l-.24 1.75c-.56.23-1.08.53-1.55.9l-1.6-.72a.75.75 0 0 0-.98.3l-1.5 2.6a.75.75 0 0 0 .28 1.02l1.55.9c-.05.3-.08.6-.08.9s.03.6.08.9l-1.55.9a.75.75 0 0 0-.28 1.02l1.5 2.6a.75.75 0 0 0 .98.3l1.6-.72c.47.37.99.67 1.55.9l.24 1.75a.75.75 0 0 0 .74.65h3a.75.75 0 0 0 .74-.65l.24-1.75c.56-.23 1.08-.53 1.55-.9l1.6.72a.75.75 0 0 0 .98-.3l1.5-2.6a.75.75 0 0 0-.28-1.02z" />
           </svg>
         </button>
-        <span id="totalStockDisplay" style="margin-left:auto; color:var(--teal-dark); font-weight:700;"></span>
+        <span id="totalStockDisplay" style="margin-left:auto; font-weight:700;"></span>
       </div>
       <div class="tank-grid" id="tankGrid"></div>
+    </div>
+
+    <div class="tank-panel">
+      <div class="panel-title">
+        <span class="panel-title-text">SAP Ledger Cross-Check</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <button class="ledger-btn" id="ledgerUploadBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="M7 8l5-5 5 5" />
+            <path d="M5 21h14" />
+          </svg>
+          Upload SAP Ledger (.xlsx / .csv)
+        </button>
+        <input type="file" id="ledgerFileInput" accept=".xlsx,.xls,.csv" style="display:none">
+        <span id="ledgerResultMsg">Ledger upload karo, cross-check hoke result Excel apne aap download ho jayega.</span>
+      </div>
     </div>
 
     <footer>GOOGLE SHEETS BACKEND · LIVE DATA</footer>
@@ -1461,6 +1492,72 @@
       </form>
     </div>
   </div>
+  <!-- ===== ALL TANKS TRANSACTION MODAL (view only) ===== -->
+  <div class="modal-overlay" id="allTransOverlay">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <h2 class="trans">All Tanks — Transaction Ledger</h2>
+        <button class="modal-close" id="allTransClose">&times;</button>
+      </div>
+      <div class="modal-sub">Combined view of all tanks &nbsp;|&nbsp; Total Stock: <b id="allTransTotalStock">—</b>
+      </div>
+
+      <div class="trans-toolbar">
+        <div class="field" style="flex:1; min-width:200px;"><label>Free Search</label><input type="text" id="atfSearch"
+            placeholder="Search tank, date, qty, remark..."></div>
+        <div class="field"><label>Tank</label>
+          <select id="atfTank">
+            <option value="All">All Tanks</option>
+          </select>
+        </div>
+        <div class="field"><label>From Date</label><input type="date" id="atfFrom"></div>
+        <div class="field"><label>To Date</label><input type="date" id="atfTo"></div>
+        <div class="field"><label>Status</label>
+          <select id="atfStatus">
+            <option value="All">All</option>
+            <option value="Receiving">Receiving</option>
+            <option value="Issue">Issue</option>
+          </select>
+        </div>
+        <div class="trans-toolbar-actions">
+          <button class="tb-btn" id="atfReset">Reset</button>
+          <button class="tb-btn download" id="atfDownload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            Download CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="trans-summary" id="allTransSummary"></div>
+
+      <div class="trans-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>S.N</th>
+              <th>Date</th>
+              <th>Tank</th>
+              <th>Initial (KG)</th>
+              <th>Closing (KG)</th>
+              <th>Received (KG)</th>
+              <th>Issue (KG)</th>
+              <th>Balance (KG)</th>
+              <th>Issue To</th>
+              <th>Remark</th>
+            </tr>
+          </thead>
+          <tbody id="allTransBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script>
     /* ================= CONFIG ================= */
     // 👉 YAHAN APNI APPS SCRIPT WEB APP URL PASTE KARO
@@ -1526,12 +1623,25 @@
       }));
     }
 
+    function toLocalDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateForDisplay(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
     function formatDateForInput(d) {
       if (!d) return '';
       // Apps Script Date objects JSON mein ISO string ban ke aate hain
       const dt = new Date(d);
       if (isNaN(dt.getTime())) return String(d).slice(0, 10);
-      return dt.toISOString().split('T')[0];
+      return toLocalDateStr(dt);
     }
 
     function buildValveState(rawTanks) {
@@ -1762,7 +1872,7 @@
       document.getElementById('entryForm').reset();
       document.getElementById('formTankId').value = tankId;
       document.getElementById('fIssueTo').value = 'Glue Plant';
-      document.getElementById('fDate').valueAsDate = new Date();
+      document.getElementById('fDate').value = toLocalDateStr(new Date());
 
       activeValveType = mode === 'Receiving' ? 'inlet' : 'outlet';
       const valveOpen = valveState[tankId][activeValveType];
@@ -1899,8 +2009,7 @@
       const today = new Date();
       const past = new Date();
       past.setDate(today.getDate() - 2);
-      const fmt = d => d.toISOString().split('T')[0];
-      return {from: fmt(past), to: fmt(today)};
+      return {from: toLocalDateStr(past), to: toLocalDateStr(today)};
     }
 
     function openTransModal(tankId) {
@@ -1954,7 +2063,7 @@
       document.getElementById('transBody').innerHTML = rows.map((e, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td>${e.date}</td>
+      <td>${formatDateForDisplay(e.date)}</td>
       <td>${e.initReading !== null && e.initReading !== undefined ? e.initReading.toLocaleString('en-IN') : '—'}</td>
       <td>${e.closeReading !== null && e.closeReading !== undefined ? e.closeReading.toLocaleString('en-IN') : '—'}</td>
       <td class="qty-recv">${e.type === 'Receiving' ? e.qty.toLocaleString('en-IN') : ''}</td>
@@ -1996,7 +2105,7 @@
       const header = ['S.N', 'Date', 'Initial (KG)', 'Closing (KG)', 'Received (KG)', 'Issue (KG)', 'Balance (KG)', 'Issue To', 'Remark'];
       const rows = entries.map((e, idx) => [
         idx + 1,
-        e.date,
+        formatDateForDisplay(e.date),
         e.initReading ?? '',
         e.closeReading ?? '',
         e.type === 'Receiving' ? e.qty : '',
@@ -2020,7 +2129,7 @@
     transOverlay.addEventListener('click', e => {if (e.target === transOverlay) closeTransModal();});
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {closeModal(); closeTransModal(); closeValveConfirm(); closeEditModal(); closeSettingsModal();}
+      if (e.key === 'Escape') {closeModal(); closeTransModal(); closeValveConfirm(); closeEditModal(); closeSettingsModal(); closeAllTransModal();}
     });
 
     /* ================= EDIT ENTRY MODAL ================= */
@@ -2146,6 +2255,136 @@
       document.getElementById('valveConfirmOverlay').classList.add('open');
     });
 
+    /* ================= ALL TANKS TRANSACTION MODAL (view only) ================= */
+    const allTransOverlay = document.getElementById('allTransOverlay');
+    let allTransEntries = [];
+
+    function computeAllEntriesWithBalance() {
+      let combined = [];
+      tanks.forEach(t => {
+        const withBal = computeEntriesWithBalance(t.id);
+        withBal.forEach(e => combined.push({...e, tankName: t.name}));
+      });
+      combined.sort((a, b) => {
+        if (a.tank !== b.tank) return a.tankName.localeCompare(b.tankName);
+        return a.date === b.date ? a.id - b.id : new Date(a.date) - new Date(b.date);
+      });
+      return combined;
+    }
+
+    function openAllTransModal() {
+      allTransEntries = computeAllEntriesWithBalance();
+
+      const totalStock = tanks.reduce((s, t) => s + t.stock, 0);
+      document.getElementById('allTransTotalStock').textContent = `${totalStock.toLocaleString('en-IN')} KG`;
+
+      const tankSelect = document.getElementById('atfTank');
+      tankSelect.innerHTML = '<option value="All">All Tanks</option>' + tanks.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+
+      const range = getDefaultDateRange();
+      document.getElementById('atfSearch').value = '';
+      document.getElementById('atfTank').value = 'All';
+      document.getElementById('atfFrom').value = range.from;
+      document.getElementById('atfTo').value = range.to;
+      document.getElementById('atfStatus').value = 'All';
+
+      renderAllTransTable(getFilteredAllEntries());
+      allTransOverlay.classList.add('open');
+    }
+
+    function getFilteredAllEntries() {
+      const from = document.getElementById('atfFrom').value;
+      const to = document.getElementById('atfTo').value;
+      const status = document.getElementById('atfStatus').value;
+      const tankFilter = document.getElementById('atfTank').value;
+      const term = document.getElementById('atfSearch').value.trim().toLowerCase();
+
+      return allTransEntries.filter(e => {
+        if (from && e.date < from) return false;
+        if (to && e.date > to) return false;
+        if (status !== 'All' && e.type !== status) return false;
+        if (tankFilter !== 'All' && e.tank !== tankFilter) return false;
+
+        if (term) {
+          const haystack = [
+            e.date, e.tankName, e.type, e.qty,
+            e.initReading ?? '', e.closeReading ?? '', e.balance,
+            e.issueTo || '', e.party || ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(term)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAllTransTable(entries) {
+      document.getElementById('allTransBody').innerHTML = entries.map((e, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${formatDateForDisplay(e.date)}</td>
+      <td>${e.tankName}</td>
+      <td>${e.initReading !== null && e.initReading !== undefined ? e.initReading.toLocaleString('en-IN') : '—'}</td>
+      <td>${e.closeReading !== null && e.closeReading !== undefined ? e.closeReading.toLocaleString('en-IN') : '—'}</td>
+      <td class="qty-recv">${e.type === 'Receiving' ? e.qty.toLocaleString('en-IN') : ''}</td>
+      <td class="qty-issue">${e.type === 'Issue' ? e.qty.toLocaleString('en-IN') : ''}</td>
+      <td>${e.balance.toLocaleString('en-IN')}</td>
+      <td>${e.issueTo || '—'}</td>
+      <td>${e.party || ''}</td>
+    </tr>
+  `).join('') || `<tr><td colspan="10" style="color:var(--text-faint); text-align:center; padding:20px;">No transactions match the selected filters</td></tr>`;
+
+      const totalRecv = entries.filter(e => e.type === 'Receiving').reduce((s, e) => s + e.qty, 0);
+      const totalIssue = entries.filter(e => e.type === 'Issue').reduce((s, e) => s + e.qty, 0);
+      document.getElementById('allTransSummary').innerHTML = `
+    <span>Entries: <b>${entries.length}</b></span>
+    <span class="s-recv">Total Received: <b>${totalRecv.toLocaleString('en-IN')} KG</b></span>
+    <span class="s-issue">Total Issued: <b>${totalIssue.toLocaleString('en-IN')} KG</b></span>
+  `;
+    }
+
+    function liveFilterAll() {renderAllTransTable(getFilteredAllEntries());}
+    ['atfSearch', 'atfFrom', 'atfTo'].forEach(id => {
+      document.getElementById(id).addEventListener('input', liveFilterAll);
+    });
+    document.getElementById('atfStatus').addEventListener('change', liveFilterAll);
+    document.getElementById('atfTank').addEventListener('change', liveFilterAll);
+
+    document.getElementById('atfReset').addEventListener('click', () => {
+      const range = getDefaultDateRange();
+      document.getElementById('atfSearch').value = '';
+      document.getElementById('atfTank').value = 'All';
+      document.getElementById('atfFrom').value = range.from;
+      document.getElementById('atfTo').value = range.to;
+      document.getElementById('atfStatus').value = 'All';
+      renderAllTransTable(getFilteredAllEntries());
+    });
+
+    document.getElementById('atfDownload').addEventListener('click', () => {
+      const entries = getFilteredAllEntries();
+      const header = ['S.N', 'Date', 'Tank', 'Initial (KG)', 'Closing (KG)', 'Received (KG)', 'Issue (KG)', 'Balance (KG)', 'Issue To', 'Remark'];
+      const rows = entries.map((e, idx) => [
+        idx + 1, formatDateForDisplay(e.date), e.tankName,
+        e.initReading ?? '', e.closeReading ?? '',
+        e.type === 'Receiving' ? e.qty : '',
+        e.type === 'Issue' ? e.qty : '',
+        e.balance, e.issueTo || '', (e.party || '').replace(/,/g, ';')
+      ]);
+      const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], {type: 'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `all_tanks_ledger.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function closeAllTransModal() {allTransOverlay.classList.remove('open');}
+    document.getElementById('allTransClose').addEventListener('click', closeAllTransModal);
+    allTransOverlay.addEventListener('click', e => {if (e.target === allTransOverlay) closeAllTransModal();});
+
+    document.getElementById('totalStockDisplay').addEventListener('click', openAllTransModal);
+
     /* ================= TANK CAPACITY SETTINGS MODAL ================= */
     const settingsOverlay = document.getElementById('settingsOverlay');
 
@@ -2197,17 +2436,430 @@
       }
     });
 
+    /* ================= SAP LEDGER CROSS-CHECK (client-side, no server) ================= */
+    /*
+      Logic: har clean transfer cycle mein, same Material + Location + Qty(absolute) + Posting Date
+      ke liye teen legs honi chahiye —
+        1) ek NEGATIVE 313 (ya 311) entry -> stock OUT
+        2) ek POSITIVE 315 entry          -> IN
+        3) ek POSITIVE 313 entry          -> IN
+      Jahan in teeno mein se koi bhi missing/duplicate ho, wahi doubtful transaction hai.
+      Yeh poora processing browser mein hi (client-side) hoti hai, kahin upload nahi hoti.
+    */
+
+    function findCol(headerRow, ...aliases) {
+      for (let i = 0; i < headerRow.length; i++) {
+        const h = String(headerRow[i] || '').trim().toLowerCase();
+        if (aliases.some(a => h === a.toLowerCase() || h.includes(a.toLowerCase()))) return i;
+      }
+      return -1;
+    }
+
+    function parseQty(v) {
+      if (v === null || v === undefined || v === '') return NaN;
+      if (typeof v === 'number') return v;
+      const s = String(v).trim().replace(/,/g, '');
+      return Number(s);
+    }
+
+    function toDateKey(v) {
+      if (v === null || v === undefined || v === '') return '';
+
+      function fromLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      if (v instanceof Date) return fromLocalDate(v);
+
+      // Excel serial date number
+      if (typeof v === 'number') {
+        const d = XLSX.SSF ? XLSX.SSF.parse_date_code(v) : null;
+        if (d) return `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`;
+      }
+
+      const s = String(v).trim();
+
+      // SAP jaisa DD-MM-YY ya DD-MM-YYYY format explicitly handle karo
+      const m1 = s.match(/^(\d{1,2})-(\d{1,2})-(\d{2,4})$/);
+      if (m1) {
+        let [, dd, mm, yy] = m1;
+        if (yy.length === 2) yy = (Number(yy) < 50 ? '20' : '19') + yy;
+        return `${yy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
+      }
+
+      const d2 = new Date(s);
+      if (!isNaN(d2.getTime())) return fromLocalDate(d2);
+      return s;
+    }
+
+    function daysBetweenKeys(a, b) {
+      if (!a || !b) return Infinity;
+      const da = new Date(a), db = new Date(b);
+      if (isNaN(da) || isNaN(db)) return Infinity;
+      return Math.round((db - da) / (1000 * 60 * 60 * 24));
+    }
+
+    // Generic FIFO running-sum balance matcher between two lists of {qty, dateKey, order, idx}
+    function fifoBalanceMatch(listA, listB, maxWindowDays) {
+      const evts = [
+        ...listA.map(r => ({...r, side: 'A'})),
+        ...listB.map(r => ({...r, side: 'B'}))
+      ].sort((x, y) => {
+        const dc = new Date(x.dateKey) - new Date(y.dateKey);
+        if (dc !== 0) return dc;
+        return (x.order ?? 0) - (y.order ?? 0);
+      });
+
+      const blocks = [];
+      const leftovers = [];
+      let bufA = [], bufB = [], sumA = 0, sumB = 0, blockStart = null;
+
+      function flushLeftover() {
+        leftovers.push(...bufA, ...bufB);
+        bufA = []; bufB = []; sumA = 0; sumB = 0; blockStart = null;
+      }
+
+      evts.forEach(ev => {
+        if (blockStart === null) blockStart = ev.dateKey;
+        else if (daysBetweenKeys(blockStart, ev.dateKey) > maxWindowDays && !(sumA === sumB && sumA > 0)) {
+          flushLeftover();
+          blockStart = ev.dateKey;
+        }
+        if (ev.side === 'A') {bufA.push(ev); sumA += ev.qty;}
+        else {bufB.push(ev); sumB += ev.qty;}
+
+        if (sumA === sumB && sumA > 0) {
+          blocks.push({aRefs: bufA.slice(), bRefs: bufB.slice(), qty: sumA, startDate: blockStart, endDate: ev.dateKey});
+          bufA = []; bufB = []; sumA = 0; sumB = 0; blockStart = null;
+        }
+      });
+      flushLeftover();
+
+      return {blocks, leftovers};
+    }
+
+    // Sliding-window subset-sum matcher: finds a CONTIGUOUS run (in `order`)
+    // within `nearby` whose quantities sum exactly to `target`.
+    // Unlike a naive "accumulate then discard-everything-on-overshoot" scan,
+    // this shrinks from the FRONT of the window when the sum overshoots,
+    // so a single exact match later in the list is never lost just because
+    // an earlier, unrelated item was being accumulated with it.
+    function slidingWindowTargetMatch(nearby, target) {
+      let start = 0, sum = 0;
+      for (let end = 0; end < nearby.length; end++) {
+        sum += nearby[end].qty;
+        while (sum > target && start <= end) {
+          sum -= nearby[start].qty;
+          start++;
+        }
+        if (sum === target && start <= end) {
+          return nearby.slice(start, end + 1);
+        }
+      }
+      return null;
+    }
+
+    function processSAPLedger(rows) {
+      const header = rows[0];
+      const cMaterial = findCol(header, 'material');
+      const cDesc = findCol(header, 'material description', 'description');
+      const cLoc = findCol(header, 'location', 'storage location', 'sloc');
+      const cType = findCol(header, 'm.type', 'movement type', 'mtype');
+      const cDoc = findCol(header, 'material document', 'document');
+      const cQty = findCol(header, 'qty', 'quantity');
+      const cDate = findCol(header, 'posting date', 'date');
+
+      const data = rows.slice(1).filter(r => r && r.length && r[cMaterial] !== undefined && r[cMaterial] !== '');
+
+      const parsed = data.map((r, order) => ({
+        material: r[cMaterial],
+        desc: cDesc >= 0 ? r[cDesc] : '',
+        loc: cLoc >= 0 ? r[cLoc] : '',
+        mtype: String(r[cType]).trim(),
+        doc: r[cDoc],
+        qty: parseQty(r[cQty]),
+        dateRaw: r[cDate],
+        dateKey: toDateKey(r[cDate]),
+        order
+      }));
+
+      const status = new Array(parsed.length).fill('OK');
+      const note = new Array(parsed.length).fill('');
+      const WINDOW_DAYS = 3;
+
+      const byMaterial = {};
+      parsed.forEach((r, i) => {
+        if (!byMaterial[r.material]) byMaterial[r.material] = [];
+        byMaterial[r.material].push(i);
+      });
+
+      function toEvt(i) {
+        return {idx: i, qty: parsed[i].qty, dateKey: parsed[i].dateKey, order: parsed[i].order};
+      }
+      let allUnmatchedBlocks = [];
+
+      // SAP ledger ki sabse purani date nikalo, 2 din ka buffer peeche lo
+      const sapDates = parsed.map(r => r.dateKey).filter(Boolean);
+      const minSapDate = sapDates.length ? sapDates.reduce((a, b) => (a < b ? a : b)) : null;
+
+      function shiftDateKey(dateKey, days) {
+        const d = new Date(dateKey);
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      const BUFFER_DAYS = 0;
+      const tankFilterStartDate = minSapDate ? shiftDateKey(minSapDate, -BUFFER_DAYS) : null;
+
+      Object.values(byMaterial).forEach(idxs => {
+        const all313pos = idxs.filter(i => parsed[i].mtype === '313' && parsed[i].qty > 0);
+        const all315pos = idxs.filter(i => parsed[i].mtype === '315' && parsed[i].qty > 0);
+        const all313neg = idxs.filter(i => parsed[i].mtype === '313' && parsed[i].qty < 0);
+
+        // ===== TIER 1: exact-same-qty ke andar hi 313(+) <-> 315(+) match karo =====
+        // (yehi 99% real cases hain — split alag, rare, Tier 2 mein handle hoga)
+        function groupByQty(list, absVal) {
+          const g = {};
+          list.forEach(i => {
+            const k = absVal ? Math.abs(parsed[i].qty) : parsed[i].qty;
+            if (!g[k]) g[k] = [];
+            g[k].push(i);
+          });
+          return g;
+        }
+        const g313pos = groupByQty(all313pos, false);
+        const g315pos = groupByQty(all315pos, false);
+
+        const matchedBlocks = [];
+        const leftoverAIdx = [];
+        const leftoverBIdx = [];
+
+        const allQtyKeys = new Set([...Object.keys(g313pos), ...Object.keys(g315pos)]);
+        allQtyKeys.forEach(qtyKey => {
+          const aEvts = (g313pos[qtyKey] || []).map(toEvt);
+          const bEvts = (g315pos[qtyKey] || []).map(toEvt);
+          const {blocks, leftovers} = fifoBalanceMatch(aEvts, bEvts, WINDOW_DAYS);
+          blocks.forEach(b => matchedBlocks.push(b));
+          leftovers.forEach(ev => {
+            if (ev.side === 'A') leftoverAIdx.push(ev.idx); else leftoverBIdx.push(ev.idx);
+          });
+        });
+
+        // ===== TIER 2: jo bacha (genuine split cases), unko cross-qty sum se match try karo =====
+        const leftoverA = leftoverAIdx.map(toEvt);
+        const leftoverB = leftoverBIdx.map(toEvt);
+        const tier2 = fifoBalanceMatch(leftoverA, leftoverB, WINDOW_DAYS);
+        tier2.blocks.forEach(b => matchedBlocks.push(b));
+        const leftoverPosA = tier2.leftovers.filter(ev => ev.side === 'A');
+        const leftoverPosB = tier2.leftovers.filter(ev => ev.side === 'B');
+
+        // ===== STEP 2: har complete 313/315 block ke liye, matching 313(-) dhoondo (direct-to-C3) =====
+        // FIX: pehle sliding-window subset-sum use karte hain (isse ek exact single
+        // match kabhi bhi kisi pehle wale overshoot ki wajah se discard nahi hota).
+        let negPool = all313neg.map(i => ({idx: i, qty: Math.abs(parsed[i].qty), dateKey: parsed[i].dateKey, order: parsed[i].order}));
+
+        matchedBlocks.forEach(block => {
+          const target = block.qty;
+          const nearby = negPool.filter(n =>
+            Math.abs(daysBetweenKeys(block.startDate, n.dateKey)) <= WINDOW_DAYS ||
+            Math.abs(daysBetweenKeys(block.endDate, n.dateKey)) <= WINDOW_DAYS
+          ).sort((a, b) => {
+            // Sabse pehle SAME/CLOSEST date wale candidate ko priority do,
+            // taaki same-day ka sahi partner kabhi bhi kisi doosri date ke
+            // entry se "chori" na ho.
+            const da = Math.min(
+              Math.abs(daysBetweenKeys(block.startDate, a.dateKey)),
+              Math.abs(daysBetweenKeys(block.endDate, a.dateKey))
+            );
+            const db = Math.min(
+              Math.abs(daysBetweenKeys(block.startDate, b.dateKey)),
+              Math.abs(daysBetweenKeys(block.endDate, b.dateKey))
+            );
+            if (da !== db) return da - db;
+            return a.order - b.order;
+          });
+
+          const taken = slidingWindowTargetMatch(nearby, target);
+          if (taken && taken.length) {
+            negPool = negPool.filter(n => !taken.includes(n));
+          } else {
+            allUnmatchedBlocks.push(block); // Pattern A candidate — ab isko Tank Receiving se verify karenge
+          }
+        });
+
+        const unmatchedPos = [...leftoverPosA, ...leftoverPosB];
+
+        negPool.forEach(n => {
+          const partner = unmatchedPos
+            .filter(p =>
+              !p.used &&
+              Math.abs(p.qty - n.qty) < 0.01 &&
+              Math.abs(daysBetweenKeys(n.dateKey, p.dateKey)) <= WINDOW_DAYS
+            )
+            .sort((a, b) =>
+              Math.abs(daysBetweenKeys(n.dateKey, a.dateKey)) -
+              Math.abs(daysBetweenKeys(n.dateKey, b.dateKey))
+            )[0];
+
+          if (partner) {
+            partner.used = true;
+            const negDoc = parsed[n.idx].doc;
+            const posDoc = parsed[partner.idx].doc;
+            const posType = parsed[partner.idx].mtype; // '313' ya '315'
+            const missingLeg = posType === '313' ? '315' : '313';
+            status[n.idx] = 'CHECK';
+            note[n.idx] = `Doc ${posDoc} ka ${missingLeg} nahi hua hai (isse related outgoing 313(-) Doc ${negDoc} hai)`;
+            status[partner.idx] = 'CHECK';
+            note[partner.idx] = `Doc ${posDoc} ka ${missingLeg} nahi hua hai`;
+          } else {
+            status[n.idx] = 'CHECK';
+            note[n.idx] = '313(-) ka koi matching 313(+)/315(+) transfer nahi mila (single-sided gap)';
+          }
+        });
+
+        unmatchedPos.forEach(p => {
+          if (!p.used) {
+            status[p.idx] = 'CHECK';
+            note[p.idx] = p.side === 'A'
+              ? '313(+) ka matching 315(+) qty nahi mila (single-sided gap)'
+              : '315(+) ka matching 313(+) qty nahi mila (single-sided gap)';
+          }
+        });
+      });
+
+      // ===== STEP 3.5: Pattern-A blocks (matched 313+315, koi negative-313 nahi mila) <-> Tank Receiving cross-check =====
+      const tankReceivings = history.filter(h =>
+        h.type === 'Receiving' && (!tankFilterStartDate || h.date >= tankFilterStartDate)
+      ).map((h, order) => ({qty: h.qty, dateKey: h.date, order}));
+      let recvPool = tankReceivings.slice();
+
+      allUnmatchedBlocks.forEach(block => {
+        const target = block.qty;
+        const nearby = recvPool.filter(r =>
+          Math.abs(daysBetweenKeys(block.startDate, r.dateKey)) <= WINDOW_DAYS ||
+          Math.abs(daysBetweenKeys(block.endDate, r.dateKey)) <= WINDOW_DAYS
+        ).sort((a, b) => {
+          const da = Math.min(
+            Math.abs(daysBetweenKeys(block.startDate, a.dateKey)),
+            Math.abs(daysBetweenKeys(block.endDate, a.dateKey))
+          );
+          const db = Math.min(
+            Math.abs(daysBetweenKeys(block.startDate, b.dateKey)),
+            Math.abs(daysBetweenKeys(block.endDate, b.dateKey))
+          );
+          if (da !== db) return da - db;
+          return a.order - b.order;
+        });
+
+        const taken = slidingWindowTargetMatch(nearby, target);
+        if (taken && taken.length) {
+          recvPool = recvPool.filter(r => !taken.includes(r));
+        } else {
+          [...block.aRefs, ...block.bRefs].forEach(ev => {
+            status[ev.idx] = 'CHECK';
+            note[ev.idx] = `SAP mein 313+315 receiving complete hai (Qty ${block.qty}) par Tank ke Receiving history mein iska koi match nahi mila`;
+          });
+        }
+      });
+
+      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
+
+      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
+
+      // ===== STEP 3: Tank ka Issue history <-> SAP ka 311 cross-check =====
+      const tankIssues = history.filter(h =>
+        h.type === 'Issue' && (!tankFilterStartDate || h.date >= tankFilterStartDate)
+      ).map((h, order) => ({qty: h.qty, dateKey: h.date, order}));
+      const sap311 = parsed.map((r, i) => ({r, i}))
+        .filter(x => x.r.mtype === '311')
+        .map(x => ({idx: x.i, qty: Math.abs(x.r.qty), dateKey: x.r.dateKey, order: x.r.order}));
+
+      const issueMatch = fifoBalanceMatch(tankIssues, sap311, WINDOW_DAYS);
+      const doubtfulIssues = [];
+      issueMatch.leftovers.forEach(ev => {
+        if (ev.side === 'A') {
+          doubtfulIssues.push({
+            source: 'Tank', date: ev.dateKey, qty: ev.qty,
+            note: 'Tank mein Issue hua par SAP mein matching 311 nahi mila'
+          });
+        } else {
+          status[ev.idx] = 'CHECK';
+          note[ev.idx] = 'SAP mein 311 hai par Tank history mein matching Issue nahi mila';
+        }
+      });
+
+      return {parsed, status, note, doubtfulIssues};
+    }
+
+    function buildOutputWorkbook(parsed, status, note, doubtfulIssues) {
+      const headerRow = ['Material', 'Material Description', 'Location', 'M.Type', 'Material Document', 'Qty', 'Posting Date', 'Status', 'Note (missing/duplicate leg)'];
+
+      const doubtfulRows = [headerRow, ...parsed.map((r, i) => ({r, i}))
+        .filter(x => status[x.i] === 'CHECK')
+        .map(x => [x.r.material, x.r.desc, x.r.loc, x.r.mtype, x.r.doc, x.r.qty, x.r.dateKey, status[x.i], note[x.i]])];
+
+      const issueHeaderRow = ['Source', 'Date', 'Qty', 'Note'];
+      const issueRows = [issueHeaderRow, ...doubtfulIssues.map(d => [d.source, d.date, d.qty, d.note])];
+
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.aoa_to_sheet(doubtfulRows);
+      const ws2 = XLSX.utils.aoa_to_sheet(issueRows);
+      ws1['!cols'] = [{wch: 14}, {wch: 18}, {wch: 10}, {wch: 8}, {wch: 16}, {wch: 10}, {wch: 13}, {wch: 10}, {wch: 45}];
+      ws2['!cols'] = [{wch: 10}, {wch: 13}, {wch: 10}, {wch: 50}];
+      XLSX.utils.book_append_sheet(wb, ws1, 'Doubtful_313_315');
+      XLSX.utils.book_append_sheet(wb, ws2, 'Doubtful_Issue_vs_311');
+      return wb;
+    }
+
+    document.getElementById('ledgerUploadBtn').addEventListener('click', () => {
+      document.getElementById('ledgerFileInput').click();
+    });
+
+    document.getElementById('ledgerFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const msg = document.getElementById('ledgerResultMsg');
+      const btn = document.getElementById('ledgerUploadBtn');
+      btn.disabled = true;
+      msg.className = '';
+      msg.textContent = 'Processing…';
+
+      try {
+        const buf = await file.arrayBuffer();
+        const wbIn = XLSX.read(buf, {type: 'array', cellDates: false});
+        const wsIn = wbIn.Sheets[wbIn.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(wsIn, {header: 1, raw: true, defval: ''});
+
+        const {parsed, status, note, doubtfulIssues} = processSAPLedger(rows);
+        const doubtfulCount = status.filter(s => s === 'CHECK').length + doubtfulIssues.length;
+
+        if (doubtfulCount > 0) {
+          const wbOut = buildOutputWorkbook(parsed, status, note, doubtfulIssues);
+          XLSX.writeFile(wbOut, 'SAP_Ledger_Doubtful.xlsx');
+          msg.className = 'warn';
+          msg.textContent = `${parsed.length} transactions check ki, ${doubtfulCount} doubtful mile. Excel download ho gayi.`;
+        } else {
+          msg.className = 'ok';
+          msg.textContent = `${parsed.length} transactions check ki, sab OK hain. Koi doubtful nahi mila.`;
+        }
+      } catch (err) {
+        console.error(err);
+        msg.className = 'err';
+        msg.textContent = 'Processing failed: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        e.target.value = '';
+      }
+    });
+
     /* ================= INIT ================= */
     loadData();
-
-    /* ================= PWA: SERVICE WORKER REGISTER ================= */
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./service-worker.js')
-          .then(reg => console.log('Service worker registered:', reg.scope))
-          .catch(err => console.error('Service worker registration failed:', err));
-      });
-    }
 
     /* ================= AUTO REFRESH (polling) ================= */
     // Har 10 second mein background mein data check karega, bina page reload kiye.
